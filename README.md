@@ -104,7 +104,7 @@ $ just sync         # Copy system_files and Decky edits in, no rebuild
 ```
 
 It needs Linux 6.7+ and a Wayland session. Kernel, boot and hardware changes
-still need a device.
+still need a device. Verification for agents is in `.cursor/skills/verify-armada/`.
 
 Issues and pull requests are welcome. For installation or device support, check
 the [troubleshooting documentation](https://armadaos.dev/troubleshooting/frequently-asked-questions/)
