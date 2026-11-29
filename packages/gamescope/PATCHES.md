@@ -75,3 +75,11 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
 
 - `patches/0036-wayland-forward-touchpad-scrolling.patch`
   source: armada
+
+- `patches/0037-bottom-app-session-control.patch`
+  source: armada
+  notes: Opt-in Wayland window selection and normal close requests on the bottom output.
+
+- `patches/0038-bottom-app-session-strip.patch`
+  source: armada
+  notes: Reserve panel space for controls and route touch using the rendered app and control bounds.
