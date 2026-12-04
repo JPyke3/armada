@@ -925,7 +925,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `dts/qcs8550-retroidpocket-rpnova.dts.patch`
   source: armada
   reference: https://github.com/RetroidPocket/linux/blob/2209a42da1a891d0d140293f5831c50e4aa9cc61/arch/arm64/boot/dts/qcom/qcs8550-retroidpocket-rpnova.dts
-  notes: Armada disables the inherited Pocket 6 PWM backlight and removes its panel reference so Nova uses its panel driver’s DSI backlight. Matches Retroid’s Nova panel wiring: L11B/L12B/L13B for vdd/vddio/vci, GPIO 70/143 fixed regulators for vdd18/vdd28, and rotation 0. Removes the inherited avdd supply and retains Armada DPU dithering and Nova's own ADSP firmware. The ROCKNIX Nova → RP6 → AYN common inheritance remains unchanged for other systems.
+  notes: Uses the DSI backlight, Nova panel supplies and ADSP firmware, and [Retroid's DMIC7 route](https://github.com/RetroidPocket/linux/blob/57ee84b83980f8bc8fb1f93834d254e42358a96b/arch/arm64/boot/dts/qcom/qcs8550-retroidpocket-common.dtsi#L406-L420) for the internal mic.
 - `dts/qcs8550-ayn-thor.dts.patch`
   source: armada
   notes: Armada fixes the hall-sensor pinctrl, makes only the lid-open edge wake, corrects touch orientation, and enables DPU dithering on the top panel after copying `dts/qcs8550-ayn-thor.dts`. It also sets `lid-switch` on the power key so it can't wake the device with the lid closed (patches 1306 and 1307).
@@ -970,6 +970,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0080-ASoC-codecs-lpass-tx-macro-track-every-active-decimator.patch`
   source: armada
   upstream: local
+- `patches/0080a-ASoC-codecs-lpass-tx-macro-fix-SWR_MIC10-11-routes.patch`
+  source: https://github.com/RetroidPocket/linux/commit/26ce1faa1b9f81dffc0f8e8e1671e68a9b135c6b
+  upstream: unknown
 - `patches/0564-soundwire-qcom-force-runtime-suspend-across-system-sleep.patch`
   source: armada
   upstream: local

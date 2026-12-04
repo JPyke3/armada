@@ -30,10 +30,20 @@ diff --git a/arch/arm64/boot/dts/qcom/qcs8550-retroidpocket-rpnova.dts b/arch/ar
 +		rotation = <0>;
  	};
  };
-@@ -33,3 +51,8 @@
+@@ -33,3 +51,18 @@
  	trigger-left-deadzone = <100>;
  	trigger-right-deadzone = <100>;
  };
++
++&{/sound} {
++	audio-routing =
++			"IN1_HPHL", "HPHL_OUT",
++			"IN2_HPHR", "HPHR_OUT",
++			"AMIC2", "MIC BIAS2",
++			"TX SWR_INPUT1", "ADC2_OUTPUT",
++			"DMIC7", "MIC BIAS4",
++			"TX SWR_INPUT10", "DMIC7_OUTPUT";
++};
 +
 +&remoteproc_adsp {
 +	firmware-name = "qcom/sm8550/retroidpocket/rpnova/adsp.mbn",
