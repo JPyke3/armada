@@ -1088,6 +1088,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0635-drm-msm-dp-avoid-synchronous-runtime-PM-put-from-HPD-IRQ-thread.patch`
   source: https://github.com/ROCKNIX/distribution/blob/646122af516f40aa742bdf072abd78dde46cdcd6/projects/ROCKNIX/devices/SM8750/patches/linux/2328-drm-msm-dp-avoid-synchronous-runtime-PM-put-from-HPD-IRQ-thr.patch
   upstream: https://lore.kernel.org/r/20261121214105.32596-7-gianfranco.mariotti94@gmail.com
+- `patches/0636-drm-msm-dp-restore-audio-across-in-place-modesets.patch`
+  source: armada
+  upstream: local
 
 - `dts/sm7750-retroidpocket-duo.dts`
   source: armada

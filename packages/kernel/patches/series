@@ -129,6 +129,7 @@
 0633-drm-msm-dp-skip-sink-requests-while-the-mainlink-clocks-are-off.patch
 0634-drm-msm-dp-reset-cached-link-rate-before-reading-DPCD-capabilities.patch
 0635-drm-msm-dp-avoid-synchronous-runtime-PM-put-from-HPD-IRQ-thread.patch
+0636-drm-msm-dp-restore-audio-across-in-place-modesets.patch
 0619-drm-msm-map-submitqueue-priority-onto-high-low.patch
 0620-drm-msm-a6xx-hfi-irq-clears-only-the-cm3-fault.patch
 0621-drm-msm-a6xx-bound-the-gmu-wait-for-a-fault-devcoredump.patch

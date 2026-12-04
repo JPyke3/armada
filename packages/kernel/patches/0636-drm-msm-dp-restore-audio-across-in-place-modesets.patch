@@ -1,0 +1,351 @@
+From 4fab05eb5d5eea681440e6d9d75c39b9e96c5bd4 Mon Sep 17 00:00:00 2001
+From: JPyke3 <github@pyk.ee>
+Date: Sat, 5 Dec 2026 06:29:45 +1000
+Subject: [PATCH] drm/msm/dp: restore DisplayPort audio across in-place
+ modesets
+
+An in-place modeset reports an audio disconnect, but PipeWire can
+keep the HDMI PCM open. On the Odin 3 Portal, disabling the old
+stream then times out and playback stalls until the PCM is reopened.
+
+Keep the PCM configuration for an active modeset on the same sink.
+Stop audio packet transmission before gating the link clocks, then
+program the packets with the new trained lane count and link rate.
+Clear the retained configuration when the PCM closes or the link
+cannot come back.
+---
+ drivers/gpu/drm/msm/dp/dp_audio.c   | 114 +++++++++++++++-------------
+ drivers/gpu/drm/msm/dp/dp_audio.h   |   3 +
+ drivers/gpu/drm/msm/dp/dp_display.c |  55 +++++++++-----
+ 3 files changed, 101 insertions(+), 71 deletions(-)
+
+diff --git a/drivers/gpu/drm/msm/dp/dp_audio.c b/drivers/gpu/drm/msm/dp/dp_audio.c
+index b5c1a8b..1ab6494 100644
+--- a/drivers/gpu/drm/msm/dp/dp_audio.c
++++ b/drivers/gpu/drm/msm/dp/dp_audio.c
+@@ -6,6 +6,7 @@
+ 
+ #define pr_fmt(fmt)	"[drm-dp] %s: " fmt, __func__
+ 
++#include <linux/mutex.h>
+ #include <linux/platform_device.h>
+ 
+ #include <drm/display/drm_dp_helper.h>
+@@ -23,6 +24,8 @@ struct msm_dp_audio_private {
+ 	struct drm_device *drm_dev;
+ 	void __iomem *link_base;
+ 
++	struct mutex lock;
++	bool link_ready;
+ 	u32 channels;
+ 
+ 	struct msm_dp_audio msm_dp_audio;
+@@ -265,52 +268,67 @@ static struct msm_dp_audio_private *msm_dp_audio_get_data(struct msm_dp *msm_dp_
+ 	return container_of(msm_dp_audio, struct msm_dp_audio_private, msm_dp_audio);
+ }
+ 
++static void msm_dp_audio_program(struct msm_dp_audio_private *audio,
++				 struct msm_dp *dp)
++{
++	msm_dp_audio_setup_sdp(audio);
++	msm_dp_audio_setup_acr(audio);
++	msm_dp_audio_safe_to_exit_level(audio);
++	msm_dp_display_signal_audio_start(dp);
++	msm_dp_audio_enable(audio, true);
++	WRITE_ONCE(dp->audio_enabled, true);
++}
++
++void msm_dp_audio_link_up(struct msm_dp *dp, u32 rate, u32 lanes)
++{
++	struct msm_dp_audio_private *audio = msm_dp_audio_get_data(dp);
++
++	if (IS_ERR(audio))
++		return;
++
++	guard(mutex)(&audio->lock);
++	audio->msm_dp_audio.bw_code = drm_dp_link_rate_to_bw_code(rate);
++	audio->msm_dp_audio.lane_count = lanes;
++	audio->link_ready = true;
++	if (audio->channels)
++		msm_dp_audio_program(audio, dp);
++}
++
++void msm_dp_audio_link_down(struct msm_dp *dp, bool keep_stream)
++{
++	struct msm_dp_audio_private *audio = msm_dp_audio_get_data(dp);
++
++	if (IS_ERR(audio))
++		return;
++
++	guard(mutex)(&audio->lock);
++	if (dp->audio_enabled)
++		msm_dp_audio_enable(audio, false);
++	WRITE_ONCE(dp->audio_enabled, false);
++	audio->link_ready = false;
++	if (!keep_stream)
++		audio->channels = 0;
++}
++
+ int msm_dp_audio_prepare(struct drm_bridge *bridge,
+ 			 struct drm_connector *connector,
+ 			 struct hdmi_codec_daifmt *daifmt,
+ 			 struct hdmi_codec_params *params)
+ {
+-	int rc = 0;
+-	struct msm_dp_audio_private *audio;
+-	struct msm_dp *msm_dp_display;
++	struct msm_dp *dp = to_dp_bridge(bridge)->msm_dp_display;
++	struct msm_dp_audio_private *audio = msm_dp_audio_get_data(dp);
+ 
+-	msm_dp_display = to_dp_bridge(bridge)->msm_dp_display;
+-
+-	/*
+-	 * there could be cases where sound card can be opened even
+-	 * before OR even when DP is not connected . This can cause
+-	 * unclocked access as the audio subsystem relies on the DP
+-	 * driver to maintain the correct state of clocks. To protect
+-	 * such cases check for connection status and skip the setup if
+-	 * not connected.
+-	 *
+-	 * Don't report an error for it. Userspace prepares this PCM to
+-	 * find out what it can do long before anything is plugged in
+-	 * (pipewire does it for every UCM device while it builds the
+-	 * card), and failing that makes it drop the whole card profile,
+-	 * taking the speakers down with it. Nothing is programmed here
+-	 * and no link is up, so the stream simply goes nowhere.
+-	 */
+-	if (!msm_dp_display->power_on)
+-		goto end;
++	if (IS_ERR(audio))
++		return PTR_ERR(audio);
+ 
+-	audio = msm_dp_audio_get_data(msm_dp_display);
+-	if (IS_ERR(audio)) {
+-		rc = PTR_ERR(audio);
+-		goto end;
+-	}
++	guard(mutex)(&audio->lock);
++	/* PipeWire probes this PCM even when no display is attached. */
++	if (!audio->link_ready)
++		return 0;
+ 
+ 	audio->channels = params->channels;
+-
+-	msm_dp_audio_setup_sdp(audio);
+-	msm_dp_audio_setup_acr(audio);
+-	msm_dp_audio_safe_to_exit_level(audio);
+-	msm_dp_audio_enable(audio, true);
+-	msm_dp_display_signal_audio_start(msm_dp_display);
+-	msm_dp_display->audio_enabled = true;
+-
+-end:
+-	return rc;
++	msm_dp_audio_program(audio, dp);
++	return 0;
+ }
+ 
+ void msm_dp_audio_shutdown(struct drm_bridge *bridge,
+@@ -326,20 +344,13 @@ void msm_dp_audio_shutdown(struct drm_bridge *bridge,
+ 		return;
+ 	}
+ 
+-	/*
+-	 * if audio was not enabled there is no need
+-	 * to execute the shutdown and we can bail out early.
+-	 * This also makes sure that we dont cause an unclocked
+-	 * access when audio subsystem calls this without DP being
+-	 * connected. is_connected cannot be used here as its set
+-	 * to false earlier than this call
+-	 */
+-	if (!msm_dp_display->audio_enabled)
+-		return;
+-
+-	msm_dp_audio_enable(audio, false);
+-	/* signal the dp display to safely shutdown clocks */
+-	msm_dp_display_signal_audio_complete(msm_dp_display);
++	guard(mutex)(&audio->lock);
++	audio->channels = 0;
++	if (msm_dp_display->audio_enabled) {
++		msm_dp_audio_enable(audio, false);
++		WRITE_ONCE(msm_dp_display->audio_enabled, false);
++		msm_dp_display_signal_audio_complete(msm_dp_display);
++	}
+ }
+ 
+ struct msm_dp_audio *msm_dp_audio_get(struct platform_device *pdev,
+@@ -361,6 +372,7 @@ struct msm_dp_audio *msm_dp_audio_get(struct platform_device *pdev,
+ 		goto error;
+ 	}
+ 
++	mutex_init(&audio->lock);
+ 	audio->pdev = pdev;
+ 	audio->link_base = link_base;
+ 
+diff --git a/drivers/gpu/drm/msm/dp/dp_audio.h b/drivers/gpu/drm/msm/dp/dp_audio.h
+index ce23428..f7d0b1f 100644
+--- a/drivers/gpu/drm/msm/dp/dp_audio.h
++++ b/drivers/gpu/drm/msm/dp/dp_audio.h
+@@ -11,6 +11,7 @@
+ #include <sound/hdmi-codec.h>
+ 
+ struct drm_bridge;
++struct msm_dp;
+ 
+ /**
+  * struct msm_dp_audio
+@@ -45,6 +46,8 @@ struct msm_dp_audio *msm_dp_audio_get(struct platform_device *pdev,
+  */
+ void msm_dp_audio_put(struct msm_dp_audio *msm_dp_audio);
+ 
++void msm_dp_audio_link_up(struct msm_dp *dp, u32 rate, u32 lanes);
++void msm_dp_audio_link_down(struct msm_dp *dp, bool keep_stream);
+ int msm_dp_audio_prepare(struct drm_bridge *bridge,
+ 			 struct drm_connector *connector,
+ 			 struct hdmi_codec_daifmt *daifmt,
+diff --git a/drivers/gpu/drm/msm/dp/dp_display.c b/drivers/gpu/drm/msm/dp/dp_display.c
+index c9e1813..4d0368b 100644
+--- a/drivers/gpu/drm/msm/dp/dp_display.c
++++ b/drivers/gpu/drm/msm/dp/dp_display.c
+@@ -635,19 +635,17 @@ static int msm_dp_display_enable(struct msm_dp_display_private *dp, bool force_l
+ static int msm_dp_display_post_enable(struct msm_dp *msm_dp_display)
+ {
+ 	struct msm_dp_display_private *dp;
+-	u32 rate;
+ 
+ 	dp = container_of(msm_dp_display, struct msm_dp_display_private, msm_dp_display);
+ 
+-	rate = dp->link->link_params.rate;
+-
+-	if (dp->audio_supported) {
+-		dp->audio->bw_code = drm_dp_link_rate_to_bw_code(rate);
+-		dp->audio->lane_count = dp->link->link_params.num_lanes;
+-	}
++	if (msm_dp_display->power_on && dp->audio_supported)
++		msm_dp_audio_link_up(msm_dp_display, dp->link->link_params.rate,
++				     dp->link->link_params.num_lanes);
++	else
++		msm_dp_audio_link_down(msm_dp_display, false);
+ 
+ 	/* signal the connect event late to synchronize video and display */
+-	msm_dp_display_handle_plugged_change(msm_dp_display, true);
++	msm_dp_display_handle_plugged_change(msm_dp_display, msm_dp_display->power_on);
+ 
+ 	if (msm_dp_display->psr_supported)
+ 		msm_dp_ctrl_config_psr(dp->ctrl);
+@@ -655,15 +653,14 @@ static int msm_dp_display_post_enable(struct msm_dp *msm_dp_display)
+ 	return 0;
+ }
+ 
+-static int msm_dp_display_disable(struct msm_dp_display_private *dp)
++static int msm_dp_display_disable(struct msm_dp_display_private *dp, bool keep_audio)
+ {
+ 	struct msm_dp *msm_dp_display = &dp->msm_dp_display;
+ 
+ 	if (!msm_dp_display->power_on)
+ 		return 0;
+ 
+-	/* wait only if audio was enabled */
+-	if (msm_dp_display->audio_enabled) {
++	if (!keep_audio && READ_ONCE(msm_dp_display->audio_enabled)) {
+ 		/* signal the disconnect event */
+ 		msm_dp_display_handle_plugged_change(msm_dp_display, false);
+ 		if (!wait_for_completion_timeout(&dp->audio_comp,
+@@ -671,7 +668,7 @@ static int msm_dp_display_disable(struct msm_dp_display_private *dp)
+ 			DRM_ERROR("audio comp timeout\n");
+ 	}
+ 
+-	msm_dp_display->audio_enabled = false;
++	msm_dp_audio_link_down(msm_dp_display, keep_audio);
+ 
+ 	if (dp->link->sink_count == 0) {
+ 		/*
+@@ -1462,7 +1459,7 @@ void msm_dp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
+ 	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+ 	if (!msm_dp_display->msm_dp_mode.drm_mode.clock) {
+ 		DRM_ERROR("invalid params\n");
+-		return;
++		goto audio_failed;
+ 	}
+ 
+ 	if (dp->is_edp)
+@@ -1470,16 +1467,16 @@ void msm_dp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
+ 
+ 	if (pm_runtime_resume_and_get(&dp->pdev->dev)) {
+ 		DRM_ERROR("failed to pm_runtime_resume\n");
+-		return;
++		goto audio_failed;
+ 	}
+ 
+ 	if (msm_dp_display->link->sink_count == 0)
+-		return;
++		goto audio_failed;
+ 
+ 	rc = msm_dp_display_set_mode(dp, &msm_dp_display->msm_dp_mode);
+ 	if (rc) {
+ 		DRM_ERROR("Failed to perform a mode set, rc=%d\n", rc);
+-		return;
++		goto audio_failed;
+ 	}
+ 
+ 	if (!dp->power_on) {
+@@ -1491,7 +1488,7 @@ void msm_dp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
+ 	if (rc) {
+ 		DRM_ERROR("Failed link training (rc=%d)\n", rc);
+ 		// TODO: schedule drm_connector_set_link_status_property()
+-		return;
++		goto audio_failed;
+ 	}
+ 
+ 	msm_dp_display_enable(msm_dp_display, force_link_train);
+@@ -1499,13 +1496,20 @@ void msm_dp_bridge_atomic_enable(struct drm_bridge *drm_bridge,
+ 	rc = msm_dp_display_post_enable(dp);
+ 	if (rc) {
+ 		DRM_ERROR("DP display post enable failed, rc=%d\n", rc);
+-		msm_dp_display_disable(msm_dp_display);
++		msm_dp_display_disable(msm_dp_display, false);
+ 	} else if (msm_dp_display->panel->msm_dp_mode.dsc_en) {
+ 		schedule_delayed_work(&msm_dp_display->dsc_check_work,
+ 				      msecs_to_jiffies(MSM_DP_DSC_CHECK_MS));
+ 	}
+ 
+ 	drm_dbg_dp(dp->drm_dev, "type=%d Done\n", dp->connector_type);
++	return;
++
++audio_failed:
++	if (!dp->power_on) {
++		msm_dp_audio_link_down(dp, false);
++		msm_dp_display_handle_plugged_change(dp, false);
++	}
+ }
+ 
+ void msm_dp_bridge_atomic_disable(struct drm_bridge *drm_bridge,
+@@ -1543,13 +1547,24 @@ void msm_dp_bridge_atomic_post_disable(struct drm_bridge *drm_bridge,
+ 	struct msm_dp_bridge *msm_dp_bridge = to_dp_bridge(drm_bridge);
+ 	struct msm_dp *dp = msm_dp_bridge->msm_dp_display;
+ 	struct msm_dp_display_private *msm_dp_display;
++	struct drm_connector *connector;
++	struct drm_crtc *crtc;
++	struct drm_crtc_state *crtc_state;
++	bool keep_audio = false;
+ 
+ 	msm_dp_display = container_of(dp, struct msm_dp_display_private, msm_dp_display);
+ 
+-	if (dp->is_edp)
++	if (dp->is_edp) {
+ 		msm_dp_hpd_unplug_handle(msm_dp_display);
++	} else if (READ_ONCE(msm_dp_display->plugged)) {
++		connector = drm_atomic_get_new_connector_for_encoder(state, drm_bridge->encoder);
++		crtc = drm_atomic_get_new_crtc_for_encoder(state, drm_bridge->encoder);
++		crtc_state = crtc ? drm_atomic_get_new_crtc_state(state, crtc) : NULL;
++		/* An in-place modeset does not close the userspace PCM. */
++		keep_audio = connector == dp->connector && crtc_state && crtc_state->active;
++	}
+ 
+-	msm_dp_display_disable(msm_dp_display);
++	msm_dp_display_disable(msm_dp_display, keep_audio);
+ 
+ 	drm_dbg_dp(dp->drm_dev, "type=%d Done\n", dp->connector_type);
+ 
+-- 
+2.56.1
+
