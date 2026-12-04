@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 022
 
-fastrpc_ref=a56e9d4de3614a8d8f4b0e15ff561350c4b686e3
+vendor=/work/vendor
 qairt=/qairt
 libdir=/usr/lib64/vela-npu
 licenses=/usr/share/licenses/vela-npu
@@ -19,15 +19,15 @@ if [[ -n $(find /payload -mindepth 1 -maxdepth 1 -print -quit) ]]; then
 fi
 
 install -d "$stage$libdir/v79" "$stage$licenses" "$stage/usr/bin"
-install -m 0644 /vela/LICENSE "$stage$licenses/Vela-GPL-3.0.txt"
-install -m 0644 /vela/LICENSING.md "$stage$licenses/Vela-LICENSING.md"
-install -m 0644 /fsr4vk/LICENSES/AMD-FidelityFX-SDK-MIT.md "$stage$licenses/"
+install -m 0644 "$vendor/vela/LICENSE" "$stage$licenses/Vela-GPL-3.0.txt"
+install -m 0644 "$vendor/vela/LICENSING.md" "$stage$licenses/Vela-LICENSING.md"
+install -m 0644 "$vendor/fsr4vk/LICENSES/AMD-FidelityFX-SDK-MIT.md" "$stage$licenses/"
 
 while read -r graph _; do
     [[ -z $graph || $graph == \#* ]] && continue
     install -m 0644 "/out/v73/$graph.bin" "$stage$libdir/"
     install -m 0644 "/out/v79/$graph.bin" "$stage$libdir/v79/"
-done < /vela/npu/graphs/graphs.txt
+done < "$vendor/vela/npu/graphs/graphs.txt"
 
 while read -r hash src dst mode; do
     install -Dm "$mode" "$qairt/$src" "$stage/$dst"
@@ -47,15 +47,13 @@ ec1dccfdcba5c6e64126e84199b8362bf4999107bfa567ebe831dbb4c461692b LICENSE.pdf usr
 c8a22fa8b9ed3e9266c4a3366965474cef5cb147ee2a1f33e488bbb24a071c09 QNN_NOTICE.txt usr/share/licenses/vela-npu/QNN_NOTICE.txt 0644
 EOF
 
-CROSS=$cross- QNN_SDK_ROOT=$qairt OUT=$work/bin sh /vela/npu/src/build.sh
+CROSS=$cross- QNN_SDK_ROOT=$qairt OUT=$work/bin sh "$vendor/vela/npu/src/build.sh"
 install -m 0755 "$work/bin/fsr4npud.stripped" "$stage$libdir/fsr4npud"
 install -m 0755 "$work/bin/fsr4npu-check" "$stage$libdir/"
 patchelf --force-rpath --set-rpath "$libdir" "$stage$libdir/fsr4npud"
 ln -s ../lib64/vela-npu/fsr4npu-check "$stage/usr/bin/fsr4npu-check"
 
-git init -q "$work/fastrpc"
-git -C "$work/fastrpc" fetch --depth 1 https://github.com/quic/fastrpc.git "$fastrpc_ref"
-git -C "$work/fastrpc" checkout -q --detach "$fastrpc_ref"
+cp -a "$vendor/fastrpc" "$work/fastrpc"
 (
     cd "$work/fastrpc"
     sh ./autogen.sh

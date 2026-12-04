@@ -31,7 +31,7 @@ COPY --from=pkg-openabl-updater /work/out/ /rpms/
 FROM --platform=linux/amd64 docker.io/library/ubuntu:22.04@sha256:0a9887931b0e38af2e3487ed39e29436b0535c4f3f52e57745baaf79d1898956 AS vela-npu-toolchain
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
-        ca-certificates curl git python3 python3-pip python3-venv python3-yaml libpython3.10 unzip \
+        ca-certificates curl python3 python3-pip python3-venv python3-yaml libpython3.10 unzip \
         make clang-14 libc++-14-dev libc++abi-14-dev g++ file \
     && pip3 install --no-cache-dir -q numpy==1.26.4 onnx==1.16.2 onnxruntime==1.18.1 \
         protobuf==7.36.2 pandas==2.3.3 packaging==26.3 typing-extensions==4.16.0 \
@@ -49,12 +49,14 @@ RUN dpkg --add-architecture arm64 \
         libbsd-dev:arm64 libyaml-dev:arm64 libvulkan-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY vela-npu/build-graphs.sh vela-npu/build-payload.sh vela-npu/build-runtime.sh /work/
+COPY vela-npu/vendor/ /work/vendor/
 # Keep the QAIRT SDK out of exported build-cache layers.
 RUN bash /work/build-payload.sh
 
 FROM --platform=linux/amd64 ${BUILDER_IMAGE} AS pkg-vela-npu
 COPY toolchain.env scrub-scratch.sh /src/
-COPY vela-npu/ /work/
+COPY vela-npu/build.sh vela-npu/vela-npu.spec /work/
+COPY vela-npu/src/ /work/src/
 COPY --from=vela-npu-payload /payload/ /work/payload/
 WORKDIR /work
 RUN ./build.sh && /src/scrub-scratch.sh
