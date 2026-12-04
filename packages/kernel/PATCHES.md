@@ -66,6 +66,28 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/RetroidPocket/linux/commit/b547718c91dbaf8fe27745afced8de00d1f7415b
   upstream: unknown
   notes: Unmodified Retroid fix that programs and flushes MERGE_3D for command-mode displays using two layer mixers. Required by the uncompressed 1280x960 Nova/Duo panel; otherwise DSI receives half a line and reports FIFO underflow.
+- `patches/0079-drm-msm-dp-fix-link-bandwidth-check-when-wide-bus-is-enabled.patch`
+  source: https://git.kernel.org/torvalds/c/58995b11dfb7dda095d23f22fa4dc79b923b5adf
+  upstream: https://lore.kernel.org/r/20260812-msm-dp-link-bw-v1-1-b0e3ce1190be@imd-tec.com
+  notes: Context refreshed for `msm_dp_bridge_mode_valid()` in Linux 7.2.
+- `patches/0079a-drm-msm-dp-re-arm-video_comp-before-link-maintenance-sends-video.patch`
+  source: armada
+  upstream: local
+- `patches/0079b-drm-msm-dp-compute-the-SDP-parity-over-all-nibbles-of-a-32-bit-value.patch`
+  source: armada
+  upstream: local
+- `patches/0079c-drm-msm-dp-read-the-sink-DSC-and-FEC-capabilities.patch`
+  source: armada
+  upstream: local
+- `patches/0079d-drm-msm-dp-send-compressed-streams-with-DSC-and-FEC.patch`
+  source: armada
+  upstream: local
+- `patches/0079e-drm-msm-dpu-drive-DSC-on-the-DisplayPort-interface.patch`
+  source: armada
+  upstream: local
+- `patches/0079f-drm-msm-dp-accept-modes-that-fit-the-link-only-with-DSC.patch`
+  source: armada
+  upstream: local
 - `patches/0016-rp5-smooth-brightness-adjustment.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8250/patches/linux/0016-rp5-smooth-brightness-adjustment.patch
   upstream: unknown
@@ -888,7 +910,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   notes: Armada adapts the Elite touchscreen node to the full ROCKNIX Chipone fork shared with the SM8650 Pocket FIT, keeps volume-up from waking the system, and adds the DisplayPort playback link required for USB-C DP Alt Mode audio; the touchscreen driver is selected only by those two device-tree nodes. Armada also marks PCIe WAKE# active-low and idles the codec rails in LPM during s2idle, and points the SoCCP remoteproc at the Elite's own firmware.
 - `dts/cq8725s-ayn-common.dtsi`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0046-arm64-dts-qcom-Add-AYN-CQ8725S-Common.patch
-  notes: Maintained directly by Armada. Shares clocks, regulators, ADSP and CDSP enablement, PMIC-GLINK, speaker I2S wiring and amplifiers, Adreno 830, WCN7860 Wi-Fi, RSInput controller and back paddles, SD, display/touch wiring, keys, fan wiring and USB2 between Odin 3 and Portal.
+  notes: Maintained directly by Armada. Shares clocks, regulators, ADSP and CDSP enablement, PMIC-GLINK, speaker I2S wiring and amplifiers, Adreno 830, WCN7860 Wi-Fi, RSInput controller and back paddles, SD, display/touch wiring, keys, fan wiring and USB2 between Odin 3 and Portal. Registers DWC3 as a Type-C mode switch so 0631 can switch USB 2.0 to the UTMI clock in four-lane DisplayPort mode.
 - `dts/cq8725s-ayn-odin3.dts`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0047-arm64-dts-qcom-Add-AYN-Odin3.patch
   notes: Maintained directly by Armada with later ROCKNIX updates, including haptics from commit `81a31e3d0f`. Carries Odin 3 peripherals and Armada display, audio, gamepad and suspend settings.
@@ -931,7 +953,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   notes: Armada disables the inherited Pocket 6 PWM backlight and removes its panel reference so Nova uses its panel driver’s DSI backlight. Matches Retroid’s Nova panel wiring: L11B/L12B/L13B for vdd/vddio/vci, GPIO 70/143 fixed regulators for vdd18/vdd28, and rotation 0. Removes the inherited avdd supply and retains Armada DPU dithering and Nova's own ADSP firmware. The ROCKNIX Nova → RP6 → AYN common inheritance remains unchanged for other systems.
 - `dts/qcs8550-ayn-thor.dts.patch`
   source: armada
-  notes: Armada fixes the hall-sensor pinctrl, makes only the lid-open edge wake, corrects touch orientation, and enables DPU dithering on the top panel after copying `dts/qcs8550-ayn-thor.dts`. It also sets `lid-switch` on the power key so it can't wake the device with the lid closed (patches 1306 and 1307).
+  notes: Armada fixes the hall-sensor pinctrl, makes only the lid-open edge wake, corrects touch orientation, and enables DPU dithering on the top panel after copying `dts/qcs8550-ayn-thor.dts`. It also sets `lid-switch` on the power key so it can't wake the device with the lid closed (patches 1306 and 1307). It marks `usb_1` as a Type-C mode switch, so patch 0631 can run USB 2.0 from the UTMI clock while DisplayPort has all four lanes (#959).
 - `dts/sm8650-ayaneo-common.dtsi.patch`
   source: armada
   notes: Armada keeps volume-up from waking the system, wires the upstream SY7758 driver, marks PCIe WAKE# active-low, idles the codec rails in LPM during s2idle, and keeps the RTC offset in an SDAM cell with the alarm enabled after copying `dts/sm8650-ayaneo-common.dtsi`.
@@ -1022,6 +1044,50 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0624-drm-msm-a6xx-increase-gmu-fw-init-timeout.patch`
   source: https://github.com/RetroidPocket/linux/commit/ba970587a0e1203b6a0934b5b9174886b4c4d24c
   upstream: https://patchwork.freedesktop.org/patch/753014/
+- `patches/0625-drm-msm-dp-skip-PUSH_IDLE-when-the-link-was-never-enabled.patch`
+  source: https://git.kernel.org/torvalds/c/e249a6e2a130c08bb4d8b0a55cbe29754307e5c9
+  upstream: https://git.kernel.org/torvalds/c/e249a6e2a130c08bb4d8b0a55cbe29754307e5c9
+  notes: Backported to `msm_dp_bridge_atomic_disable()` in Linux 7.2 and applied after the DSC work cancellation from 0079f.
+- `patches/0626-drm-msm-dp-mask-link-interrupts-while-link-clocks-are-off.patch`
+  source: armada
+  upstream: local
+- `patches/0627-phy-qcom-qmp-combo-leave-the-USB-PCS-alone-in-DP-only-mode.patch`
+  source: https://lore.kernel.org/all/20261103135051.1668-1-26rote@gmail.com/
+  upstream: https://lore.kernel.org/all/20261103135051.1668-1-26rote@gmail.com/
+  notes: The Linux 7.2 backport omits the mux rework hunks and only takes or drops the common PHY reference for USB init or exit in DP-only mode.
+- `patches/0628-phy-qcom-qmp-combo-dont-disable-the-pipe-clock-when-USB-power-on-fails.patch`
+  source: armada
+  upstream: local
+- `patches/0629-usb-dwc3-qcom-check-for-hcd-in-dwc3_qcom_read_usb2_speed.patch`
+  source: https://lore.kernel.org/all/20261126051958.2983579-1-prashanth.k@oss.qualcomm.com/
+  upstream: https://lore.kernel.org/all/20261126051958.2983579-1-prashanth.k@oss.qualcomm.com/
+
+- `patches/0630-usb-dwc3-qcom-restore-UTMI-PIPE-clock-on-resume.patch`
+  source: https://lore.kernel.org/all/20261027-dwc3-utmi-resume-v1-1-ca9f0aa65783@gmail.com/
+  upstream: https://lore.kernel.org/all/20261027-dwc3-utmi-resume-v1-1-ca9f0aa65783@gmail.com/
+
+- `patches/0630a-dt-bindings-usb-qcom-snps-dwc3-add-mode-switch.patch`
+  source: https://lore.kernel.org/all/20261119124558.1548-2-26rote@gmail.com/
+  upstream: https://lore.kernel.org/all/20261119124558.1548-2-26rote@gmail.com/
+
+- `patches/0631-usb-dwc3-qcom-use-the-UTMI-clock-as-PIPE-clock-in-DisplayPort-only-modes.patch`
+  source: https://lore.kernel.org/all/20261119124558.1548-3-26rote@gmail.com/
+  upstream: https://lore.kernel.org/all/20261119124558.1548-3-26rote@gmail.com/
+
+- `patches/0632-usb-dwc3-tell-xHCI-that-it-lost-its-state-when-the-core-is-powered-off.patch`
+  source: https://lore.kernel.org/all/20261125181116.121-1-26rote@gmail.com/
+  upstream: https://lore.kernel.org/all/20261125181116.121-1-26rote@gmail.com/
+  notes: The Linux 7.2 backport refreshes the include context in `host.c`.
+
+- `patches/0633-drm-msm-dp-skip-sink-requests-while-the-mainlink-clocks-are-off.patch`
+  source: https://github.com/ROCKNIX/distribution/blob/646122af516f40aa742bdf072abd78dde46cdcd6/projects/ROCKNIX/devices/SM8750/patches/linux/2323-drm-msm-dp-skip-sink-requests-while-the-mainlink-clocks-are.patch
+  upstream: https://lore.kernel.org/r/20261119-msm-dp-mst-v9-1-ca61be4edfc3@oss.qualcomm.com
+- `patches/0634-drm-msm-dp-reset-cached-link-rate-before-reading-DPCD-capabilities.patch`
+  source: https://github.com/ROCKNIX/distribution/blob/646122af516f40aa742bdf072abd78dde46cdcd6/projects/ROCKNIX/devices/SM8750/patches/linux/2325-drm-msm-dp-reset-cached-link-rate-before-reading-DPCD-capabi.patch
+  upstream: https://lore.kernel.org/r/20261121214105.32596-3-gianfranco.mariotti94@gmail.com
+- `patches/0635-drm-msm-dp-avoid-synchronous-runtime-PM-put-from-HPD-IRQ-thread.patch`
+  source: https://github.com/ROCKNIX/distribution/blob/646122af516f40aa742bdf072abd78dde46cdcd6/projects/ROCKNIX/devices/SM8750/patches/linux/2328-drm-msm-dp-avoid-synchronous-runtime-PM-put-from-HPD-IRQ-thr.patch
+  upstream: https://lore.kernel.org/r/20261121214105.32596-7-gianfranco.mariotti94@gmail.com
 
 - `dts/sm7750-retroidpocket-duo.dts`
   source: armada

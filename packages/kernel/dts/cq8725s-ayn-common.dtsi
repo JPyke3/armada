@@ -1186,6 +1186,7 @@
 };
 
 &usb {
+	mode-switch;
 	status = "okay";
 };
 
