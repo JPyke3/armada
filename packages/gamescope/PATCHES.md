@@ -84,3 +84,11 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
 
 - `patches/0039-wsi-allow-disabling-hdr-per-process.patch`
   source: armada
+
+- `patches/0040-bottom-app-session-control.patch`
+  source: armada
+  notes: Refreshed context after Auto HDR without changing session control.
+
+- `patches/0041-bottom-app-session-strip.patch`
+  source: armada
+  notes: Publishes touch bounds after Auto HDR's presentation bookkeeping.

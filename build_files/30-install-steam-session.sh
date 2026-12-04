@@ -11,6 +11,7 @@ pkgs=(
     /packages/gamescope/terra-gamescope{,-libs}-[0-9]*.aarch64.rpm \
     /packages/gamescope-session/gamescope-session-*.rpm \
     /packages/gamescope-session-steam/gamescope-session-steam-*.rpm
+    /packages/armada-view/armada-view-*.aarch64.rpm
 
     # Frame's lepton, stock tool's dependencies and a modified armada-lepton tool
     /packages/lepton/lepton-{guestos,armada}-[0-9]*.rpm

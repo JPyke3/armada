@@ -106,6 +106,25 @@ $ just sync         # Copy system_files and Decky edits in, no rebuild
 It needs Linux 6.7+ and a Wayland session. Kernel, boot and hardware changes
 still need a device.
 
+### Test Armada View on a dual-screen handheld
+
+The image includes Armada View. The bottom screen still uses Plasma Mobile
+unless you opt in. Run these commands as the Game Mode user on the handheld:
+
+```sh
+install -Dm644 /usr/share/armada-view/armada-bottom-screen.conf \
+    ~/.config/systemd/user/armada-bottom-screen.service.d/50-armada-view.conf
+systemctl --user daemon-reload
+systemctl --user try-restart armada-bottom-screen.service
+```
+
+If the bottom screen is off, turn on **Bottom Screen** in Armada Control.
+Open an app in Armada View and check that its content fits above the Home and
+Overview controls. Check that Steam stays on the top screen.
+
+To restore Plasma Mobile, remove the `50-armada-view.conf` file you installed
+and repeat the `daemon-reload` and `try-restart` commands.
+
 Issues and pull requests are welcome. For installation or device support, check
 the [troubleshooting documentation](https://armadaos.dev/troubleshooting/frequently-asked-questions/)
 or ask in the [Armada Discord community](https://discord.gg/HdmdSxTD5S).
