@@ -1,0 +1,71 @@
+From e921d9b86860289330db365f8053a2509f16958d Mon Sep 17 00:00:00 2001
+From: JPyke3 <github@pyk.ee>
+Date: Fri, 4 Dec 2026 20:33:37 +1000
+Subject: [PATCH] usb: typec: ucsi: skip default USB mux on Odin 3
+
+On the AYN Odin 3 and Odin 3 Portal, ucsi_partner_change() can set
+TYPEC_STATE_USB after pmic_glink_altmode configures DisplayPort. On the
+Odin 3, that write clears the WCD939x AUX routing. On the Portal, it
+switches the QMP combo PHY to USB-only mode before DP link training,
+which powers down the DP AUX PHY.
+
+Skip only the default USB mux write on these two boards so
+pmic_glink_altmode handles normal USB and DisplayPort routing. Keep
+UCSI's USB role updates, accessory modes, and disconnect handling.
+
+Link: https://github.com/armada-os/armada/issues/949#issuecomment-7190485831
+---
+ drivers/usb/typec/ucsi/ucsi.c       | 3 ++-
+ drivers/usb/typec/ucsi/ucsi.h       | 1 +
+ drivers/usb/typec/ucsi/ucsi_glink.c | 5 +++++
+ 3 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/usb/typec/ucsi/ucsi.c b/drivers/usb/typec/ucsi/ucsi.c
+index 0051672..1069011 100644
+--- a/drivers/usb/typec/ucsi/ucsi.c
++++ b/drivers/usb/typec/ucsi/ucsi.c
+@@ -1356,7 +1356,8 @@ static void ucsi_partner_change(struct ucsi_connector *con)
+ 			typec_set_mode(con->port, TYPEC_MODE_AUDIO);
+ 			break;
+ 		default:
+-			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB))
++			if (UCSI_CONSTAT(con, PARTNER_FLAG_USB) &&
++			    !(con->ucsi->quirks & UCSI_NO_DEFAULT_USB_MUX))
+ 				typec_set_mode(con->port, TYPEC_STATE_USB);
+ 		}
+ 
+diff --git a/drivers/usb/typec/ucsi/ucsi.h b/drivers/usb/typec/ucsi/ucsi.h
+index 6e1608d..34a03c0 100644
+--- a/drivers/usb/typec/ucsi/ucsi.h
++++ b/drivers/usb/typec/ucsi/ucsi.h
+@@ -509,6 +509,7 @@ struct ucsi {
+ 
+ /* USB4 connection can imply that USB communcation is supported */
+ #define UCSI_USB4_IMPLIES_USB	BIT(2)
++#define UCSI_NO_DEFAULT_USB_MUX	BIT(3)
+ };
+ 
+ #define UCSI_MAX_DATA_LENGTH(u) (((u)->version < UCSI_VERSION_2_0) ? 0x10 : 0xff)
+diff --git a/drivers/usb/typec/ucsi/ucsi_glink.c b/drivers/usb/typec/ucsi/ucsi_glink.c
+index 12e07b9..67f6a18 100644
+--- a/drivers/usb/typec/ucsi/ucsi_glink.c
++++ b/drivers/usb/typec/ucsi/ucsi_glink.c
+@@ -6,6 +6,7 @@
+ #include <linux/auxiliary_bus.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
++#include <linux/of.h>
+ #include <linux/of_device.h>
+ #include <linux/property.h>
+ #include <linux/soc/qcom/pdr.h>
+@@ -421,6 +422,10 @@ static int pmic_glink_ucsi_probe(struct auxiliary_device *adev,
+ 	if (match)
+ 		ucsi->ucsi->quirks = *(unsigned long *)match->data;
+ 
++	if (of_machine_is_compatible("ayn,odin3") ||
++	    of_machine_is_compatible("ayn,odin3portal"))
++		ucsi->ucsi->quirks |= UCSI_NO_DEFAULT_USB_MUX;
++
+ 	ucsi_set_drvdata(ucsi->ucsi, ucsi);
+ 
+ 	device_for_each_child_node_scoped(dev, fwnode) {
