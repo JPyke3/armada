@@ -1,0 +1,20 @@
+[Unit]
+Description=Prepare cDSP devices and select Vela NPU graphs
+ConditionFirmware=|device-tree-compatible(qcom,sm8550)
+ConditionFirmware=|device-tree-compatible(qcom,sm8750)
+ConditionFileNotEmpty=/usr/lib/rfsa/adsp/fastrpc_shell_unsigned_3
+ConditionFileNotEmpty=/usr/lib/rfsa/adsp/libc++.so.1
+ConditionFileNotEmpty=/usr/lib/rfsa/adsp/libc++abi.so.1
+After=systemd-sysext.service systemd-udevd.service systemd-udev-trigger.service
+Wants=systemd-udevd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+RuntimeDirectory=vela-npu
+ExecStart=-/usr/sbin/modprobe -q system_heap
+ExecStart=/usr/bin/udevadm wait --timeout=90 /dev/fastrpc-cdsp /dev/fastrpc-cdsp-secure
+ExecStart=/usr/bin/udevadm trigger --action=change --settle --subsystem-match=misc --sysname-match=fastrpc-cdsp
+ExecStart=/usr/bin/udevadm trigger --action=change --settle --subsystem-match=dma_heap --sysname-match=system
+ExecStart=/usr/bin/sh -ec 'if /usr/bin/grep -qzx qcom,sm8750 /sys/firmware/devicetree/base/compatible; then /usr/bin/ln -sfn /usr/lib64/vela-npu/v79 /run/vela-npu/graphs; else /usr/bin/ln -sfn /usr/lib64/vela-npu /run/vela-npu/graphs; fi'
+TimeoutStartSec=120

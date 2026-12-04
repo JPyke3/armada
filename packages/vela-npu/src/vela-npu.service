@@ -1,0 +1,41 @@
+[Unit]
+Description=Vela NPU daemon for FSR 4 graphs
+Requires=vela-npu-setup.service
+Wants=vela-npu-listener.service
+After=vela-npu-setup.service vela-npu-listener.service
+ConditionPathIsDirectory=/run/vela-npu/graphs
+StartLimitIntervalSec=120
+StartLimitBurst=6
+
+[Service]
+Type=notify
+NotifyAccess=main
+# Give cdsprpcd time to attach to the cDSP root process domain.
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=/usr/lib64/vela-npu/fsr4npud --graphs @GRAPHS@ --graph-dir /run/vela-npu/graphs --max-loaded 3 --graph-idle-ms 120000 --backend qnn --allow-uid 1000 --max-clients 4 --alloc auto --exec-timeout-ms 2000 --exec-hard-timeout-ms 10000 --power-grace-ms 2000
+Environment=MESA_SHADER_CACHE_DISABLE=true
+CPUAffinity=5 6
+Nice=-10
+DynamicUser=yes
+User=vela-npu
+SupplementaryGroups=render
+WorkingDirectory=/usr/lib/rfsa/adsp
+Environment=LD_LIBRARY_PATH=/usr/lib64/vela-npu
+Environment=ADSP_LIBRARY_PATH=/usr/lib/rfsa/adsp
+Restart=on-failure
+RestartSec=3
+RestartPreventExitStatus=2 4
+TimeoutStartSec=40
+TimeoutStopSec=10
+KillMode=mixed
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

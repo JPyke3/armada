@@ -65,9 +65,8 @@ package name:
     [ -d "packages/{{ name }}" ] || { echo "unknown package: {{ name }}" >&2; exit 1; }
     [ ! -f "packages/{{ name }}/RELEASE.env" ] || { echo "{{ name }} is a Store release, not an image package: run packages/build-local.sh {{ name }}" >&2; exit 1; }
     hash="$(packages/package-hash.sh {{ name }})"
-    # Match CI's runners: these three build on x86_64, the rest are arm64.
     case "{{ name }}" in
-        mesa-android|lepton|mesa-x86) platform=linux/amd64 ;;
+        mesa-android|lepton|mesa-x86|vela-npu) platform=linux/amd64 ;;
         *) platform=linux/arm64 ;;
     esac
     if [ "${platform#linux/}" != "$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" ]; then

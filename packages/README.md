@@ -53,8 +53,6 @@ build resolves by the same hash. Layer cache lives in a per-package GHCR repo
 under `armada/buildcache/`, so one package's cache can be expired or purged
 without disturbing the others.
 
-Most packages build natively on `ubuntu-24.04-arm`. `mesa-android`,
-`lepton` and `mesa-x86` build on `ubuntu-24.04`: they
-cross-compile Android arm64 and x86 targets from an x86_64 host, and emulating
-that would be far too slow. Only the runner differs, but the stages are built
-the same way.
+Most packages build natively on `ubuntu-24.04-arm`. `mesa-android`, `lepton`,
+`mesa-x86`, and `vela-npu` build on x86-64 with `ubuntu-24.04`. The Vela graph
+compiler requires an x86-64 host.

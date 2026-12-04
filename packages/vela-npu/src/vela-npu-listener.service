@@ -1,0 +1,26 @@
+[Unit]
+Description=Vela NPU cDSP guest OS listener
+Requires=vela-npu-setup.service
+After=vela-npu-setup.service
+ConditionPathIsDirectory=/run/vela-npu/graphs
+StopWhenUnneeded=yes
+
+[Service]
+Type=exec
+ExecStart=/usr/lib64/vela-npu/cdsprpcd
+WorkingDirectory=/usr/lib/rfsa/adsp
+Environment=LD_LIBRARY_PATH=/usr/lib64/vela-npu
+Environment=ADSP_LIBRARY_PATH=/usr/lib/rfsa/adsp
+Restart=on-failure
+RestartSec=3
+# FastRPC returns AEE_EITEMBUSY if another listener holds the root process domain.
+RestartPreventExitStatus=32
+TimeoutStopSec=10
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_NICE CAP_IPC_LOCK
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes

@@ -71,6 +71,7 @@ systemctl enable armada-controller-type.service
 systemctl enable inputplumber.service
 systemctl enable inputplumber-suspend.service
 systemctl enable armada-ssc.service
+systemctl enable vela-npu.service
 systemctl enable armada-guestos.service
 systemctl enable armada-container-binfmt.service
 systemctl enable usr-share-guestos-android.mount

@@ -1,0 +1,2 @@
+ACTION!="remove", SUBSYSTEM=="misc", KERNEL=="fastrpc-cdsp", TEST=="/run/vela-npu", GROUP="render", MODE="0660"
+ACTION!="remove", SUBSYSTEM=="dma_heap", KERNEL=="system", TEST=="/run/vela-npu", GROUP="render", MODE="0660"
