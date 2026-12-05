@@ -221,6 +221,22 @@
       }
     },
     {
+      "id": "ds-forever-armada",
+      "name": "DS Forever Armada",
+      "summary": "Two-screen launcher and companion for World of Warcraft: Forever",
+      "category": "applications",
+      "icon": "https://raw.githubusercontent.com/JPyke3/DS-Forever-armada/3a93b7b4c94644981aa28cdd40b2f258f3d4c345/armada/io.github.JPyke3.DSForeverArmada.png",
+      "note": "Preview. Run in Desktop Mode with Steam Linux Runtime 4 (ARM64) and compatible Proton and Turnip.",
+      "desktopOnly": true,
+      "install": {
+        "type": "appimage",
+        "releases": "https://api.github.com/repos/JPyke3/DS-Forever-armada/releases?per_page=15",
+        "asset": "^DS-Forever-Armada-aarch64\\.AppImage$",
+        "checksum": "^SHA256SUMS$",
+        "filename": "DS-Forever-Armada-aarch64.AppImage"
+      }
+    },
+    {
       "id": "decky-lsfg-vk",
       "name": "Decky LSFG-VK",
       "summary": "Lossless Scaling frame generation",
