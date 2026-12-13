@@ -1036,6 +1036,10 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/ROCKNIX/distribution/blob/19d2594377f2a5bc529918278f33d40edf2c2c62/projects/ROCKNIX/devices/SM6115/patches/linux/0064-input-himax_hx83112b-add-hx83112a.patch
   upstream: unknown
 
+- `patches/0734-input-himax-hx83112b-follow-the-panel.patch`
+  source: https://github.com/spycat88/os-build/blob/a1d66cddb35e90c4160afcb53f1ff874a9bfcdbd/kernel/patches/0734-input-himax-hx83112b-follow-the-panel.patch
+  upstream: local
+
 - `patches/1310-input-himax-support-vdd-and-label.patch`
   source: armada
   upstream: local

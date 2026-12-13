@@ -363,6 +363,7 @@ v2_20260420_neil_armstrong_arm64_qcom_sm8650_misc_enhancements.patch
 0564-drm-panel-add-the-retroid-pocket-duo-lite-plus-bottom-panel.patch
 0695-pwm-clk-park-the-line-in-its-sleep-state-at-zero-duty.patch
 0064-input-himax_hx83112b-add-hx83112a.patch
+0734-input-himax-hx83112b-follow-the-panel.patch
 1310-input-himax-support-vdd-and-label.patch
 0059-input-rsinput-add-digital-triggers.patch
 0772-input-aw86927-support-the-aw8692x-family-and-vendor-waveform-libraries.patch

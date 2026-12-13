@@ -10,6 +10,7 @@
 /delete-node/ &vddio_touch_top;
 /delete-node/ &duo_top_panel_te;
 /delete-node/ &duo_bottom_panel_te;
+/delete-node/ &duo_top_touch_sleep;
 /delete-node/ &fan_pwm_default;
 
 / {
@@ -127,10 +128,10 @@
 		reset-gpios = <&tlmm 16 GPIO_ACTIVE_LOW>;
 
 		vdd-supply = <&vreg_l22b>;
+		panel = <&top_panel>;
 
 		pinctrl-0 = <&duo_top_touch_default>;
-		pinctrl-1 = <&duo_top_touch_sleep>;
-		pinctrl-names = "default", "sleep";
+		pinctrl-names = "default";
 
 		touchscreen-size-x = <1080>;
 		touchscreen-size-y = <1920>;
@@ -154,7 +155,7 @@
 };
 
 &mdss_dsi0 {
-	panel@0 {
+	top_panel: panel@0 {
 		compatible = "retroidpocket,duolite-plus-hx83112a";
 		lcd-vdd-supply = <&vdd_lcd_top>;
 		vsp-supply = <&vsp_lcd_top>;
@@ -213,10 +214,6 @@
 };
 
 &duo_top_touch_default {
-	pins = "gpio16", "gpio74";
-};
-
-&duo_top_touch_sleep {
 	pins = "gpio16", "gpio74";
 };
 
