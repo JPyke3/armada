@@ -673,6 +673,24 @@ pocket5 = run_device_env("Retroid Pocket 5")
 check("device-env SM8250 Proton defaults",
       pocket5.get("ARMADA_PROTON_DEFAULTS") ==
       "proton-cachyos-11.0-arm64")
+duo = run_device_env("Retroid Pocket Duo")
+duo_lite_plus = run_device_env("Retroid Pocket Duo Lite Plus")
+check("device-env Duo OLED backlights",
+      duo.get("ARMADA_PRIMARY_BACKLIGHT") == "ae94000.dsi.0" and
+      duo.get("ARMADA_SECONDARY_BACKLIGHT") == "ae96000.dsi.0")
+check("device-env Duo Lite Plus LCD backlights",
+      duo_lite_plus.get("ARMADA_DEVICE_ID") == "retroid-pocket-duo-lite-plus" and
+      duo_lite_plus.get("ARMADA_SOC_CLASS") == "SM7750" and
+      duo_lite_plus.get("ARMADA_PRIMARY_BACKLIGHT") == "backlight-top" and
+      duo_lite_plus.get("ARMADA_SECONDARY_BACKLIGHT") == "backlight-bottom")
+for profile in (duo, duo_lite_plus):
+    check(f"device-env {profile['ARMADA_DEVICE_ID']} display routing",
+          profile.get("ARMADA_PRIMARY_CONNECTOR") == "DSI-1" and
+          profile.get("ARMADA_SECONDARY_CONNECTOR") == "DSI-2" and
+          profile.get("ARMADA_PRIMARY_TOUCHSCREEN") == "top_touchscreen" and
+          profile.get("ARMADA_SECONDARY_TOUCHSCREEN") == "bottom_touchscreen" and
+          profile.get("ARMADA_PANEL_ORIENTATION") == "left" and
+          profile.get("ARMADA_SECONDARY_PANEL_ORIENTATION") == "normal")
 mangmi = run_device_env("MANGMI Air Y Pro")
 check("device-env MANGMI profile",
       mangmi.get("ARMADA_DEVICE_ID") == "mangmi-air-y-pro" and

@@ -1,0 +1,39 @@
+From fcdbff21e9f3a6483128dc609b279d02ab7d8f2e Mon Sep 17 00:00:00 2001
+From: JPyke3 <github@pyk.ee>
+Date: Sun, 13 Dec 2026 12:25:30 +1000
+Subject: [PATCH] Prefer the top display on the Retroid Pocket Duo Lite Plus
+
+Both Duo models mount the primary panel on its side and use DSI-2
+for the companion screen. The Lite Plus LCDs only support 60 Hz.
+Limit Steam and Gamescope to that mode on the new model.
+---
+ usr/share/gamescope-session-plus/device-quirks | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/usr/share/gamescope-session-plus/device-quirks b/usr/share/gamescope-session-plus/device-quirks
+index b2795c5c636926949dd516183d392828f7ee846d..0bbdd5a1e7eafa0a2746fce323ba6372349d5cb0 100644
+--- a/usr/share/gamescope-session-plus/device-quirks
++++ b/usr/share/gamescope-session-plus/device-quirks
+@@ -371,15 +371,18 @@ if [[ ":Retroid Pocket Nova:" =~ ":$SYS_ID:" ]]; then
+   export STEAM_DISPLAY_REFRESH_LIMITS=60,120
+ fi
+ 
+-if [[ ":Retroid Pocket Duo:" =~ ":$SYS_ID:" ]]; then
++if [[ ":Retroid Pocket Duo:Retroid Pocket Duo Lite Plus:" =~ ":$SYS_ID:" ]]; then
+   ORIENTATION=left
+-  CUSTOM_REFRESH_RATES=60,120
+-  # Prefer top screen
+   OUTPUT_CONNECTOR='*,DSI-2,DSI-1'
+   FAKE_OUTPUT_MM=177x100
+   export GAMESCOPE_NO_BLANK_OVERLAY_LAYER=1
+ 
+-  export STEAM_DISPLAY_REFRESH_LIMITS=60,120
++  if [[ "$SYS_ID" == "Retroid Pocket Duo Lite Plus" ]]; then
++    CUSTOM_REFRESH_RATES=60
++  else
++    CUSTOM_REFRESH_RATES=60,120
++  fi
++  export STEAM_DISPLAY_REFRESH_LIMITS="$CUSTOM_REFRESH_RATES"
+ fi
+ 
+ if [[ ":AYN Odin 3 Portal:" =~ ":$SYS_ID:" ]]; then
