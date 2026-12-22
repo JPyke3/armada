@@ -1,0 +1,163 @@
+From 3729dd4fee2b02a6aeffe991341509d6f25a100f Mon Sep 17 00:00:00 2001
+From: Jacob Pyke <github@pyk.ee>
+Date: Tue, 22 Dec 2026 20:52:32 +0700
+Subject: [PATCH] misc: fastrpc: keep the DMA address with the buffer
+
+A DMA-BUF can outlive the FastRPC file that allocated it. After the
+user context is freed, the release, attach and mmap callbacks can no
+longer use it to strip the session ID from the DSP address. This can
+fault in fastrpc_release during shutdown.
+
+Retain the address returned by dma_alloc_coherent for DMA operations.
+Add the session ID only to the address passed to the DSP. Remote heap
+buffers use the same address for both.
+---
+ drivers/misc/fastrpc.c | 38 ++++++++++++++------------------------
+ 1 file changed, 14 insertions(+), 24 deletions(-)
+
+diff --git a/drivers/misc/fastrpc.c b/drivers/misc/fastrpc.c
+index ca5af64..aaee897 100644
+--- a/drivers/misc/fastrpc.c
++++ b/drivers/misc/fastrpc.c
+@@ -221,11 +221,11 @@ struct fastrpc_buf_overlap {
+ };
+ 
+ struct fastrpc_buf {
+-	struct fastrpc_user *fl;
+ 	struct dma_buf *dmabuf;
+ 	struct device *dev;
+ 	void *virt;
+ 	dma_addr_t dma_addr;
++	u64 dsp_addr;
+ 	u64 size;
+ 	/* Lock for dma buf attachments */
+ 	struct mutex lock;
+@@ -366,14 +366,6 @@ struct fastrpc_user {
+ 	struct kref refcount;
+ };
+ 
+-/* Extract SMMU PA from consolidated IOVA */
+-static inline dma_addr_t fastrpc_ipa_to_dma_addr(struct fastrpc_channel_ctx *cctx, dma_addr_t iova)
+-{
+-	if (!cctx->soc_data->sid_pos)
+-		return 0;
+-	return iova & GENMASK_ULL(cctx->soc_data->sid_pos - 1, 0);
+-}
+-
+ /*
+  * Prepare the consolidated iova to send to DSP by prepending the SID
+  * to smmu PA at the appropriate position
+@@ -477,13 +469,12 @@ static void fastrpc_buf_free(struct fastrpc_buf *buf)
+ 	if (!buf)
+ 		return;
+ 
+-	dma_free_coherent(buf->dev, buf->size, buf->virt,
+-			  fastrpc_ipa_to_dma_addr(buf->fl->cctx, buf->dma_addr));
++	dma_free_coherent(buf->dev, buf->size, buf->virt, buf->dma_addr);
+ 	kfree(buf);
+ }
+ 
+-static int __fastrpc_buf_alloc(struct fastrpc_user *fl, struct device *dev,
+-			     u64 size, struct fastrpc_buf **obuf)
++static int __fastrpc_buf_alloc(struct device *dev, u64 size,
++			       struct fastrpc_buf **obuf)
+ {
+ 	struct fastrpc_buf *buf;
+ 
+@@ -495,7 +486,6 @@ static int __fastrpc_buf_alloc(struct fastrpc_user *fl, struct device *dev,
+ 	INIT_LIST_HEAD(&buf->node);
+ 	mutex_init(&buf->lock);
+ 
+-	buf->fl = fl;
+ 	buf->virt = NULL;
+ 	buf->dma_addr = 0;
+ 	buf->size = size;
+@@ -510,6 +500,7 @@ static int __fastrpc_buf_alloc(struct fastrpc_user *fl, struct device *dev,
+ 		return -ENOMEM;
+ 	}
+ 
++	buf->dsp_addr = buf->dma_addr;
+ 	*obuf = buf;
+ 
+ 	return 0;
+@@ -521,14 +512,14 @@ static int fastrpc_buf_alloc(struct fastrpc_user *fl, struct device *dev,
+ 	int ret;
+ 	struct fastrpc_buf *buf;
+ 
+-	ret = __fastrpc_buf_alloc(fl, dev, size, obuf);
++	ret = __fastrpc_buf_alloc(dev, size, obuf);
+ 	if (ret)
+ 		return ret;
+ 
+ 	buf = *obuf;
+ 
+ 	if (fl->sctx && fl->sctx->sid)
+-		buf->dma_addr += fastrpc_sid_offset(fl->cctx, fl->sctx);
++		buf->dsp_addr += fastrpc_sid_offset(fl->cctx, fl->sctx);
+ 
+ 	return 0;
+ }
+@@ -538,7 +529,7 @@ static int fastrpc_remote_heap_alloc(struct fastrpc_user *fl, struct device *dev
+ {
+ 	struct device *rdev = &fl->cctx->rpdev->dev;
+ 
+-	return  __fastrpc_buf_alloc(fl, rdev, size, obuf);
++	return __fastrpc_buf_alloc(rdev, size, obuf);
+ }
+ 
+ static void fastrpc_channel_ctx_free(struct kref *ref)
+@@ -881,8 +872,7 @@ static int fastrpc_dma_buf_attach(struct dma_buf *dmabuf,
+ 		return -ENOMEM;
+ 
+ 	ret = dma_get_sgtable(buffer->dev, &a->sgt, buffer->virt,
+-			      fastrpc_ipa_to_dma_addr(buffer->fl->cctx, buffer->dma_addr),
+-			      buffer->size);
++			      buffer->dma_addr, buffer->size);
+ 	if (ret < 0) {
+ 		dev_err(buffer->dev, "failed to get scatterlist from DMA API\n");
+ 		kfree(a);
+@@ -931,7 +921,7 @@ static int fastrpc_mmap(struct dma_buf *dmabuf,
+ 	dma_resv_assert_held(dmabuf->resv);
+ 
+ 	return dma_mmap_coherent(buf->dev, vma, buf->virt,
+-				 fastrpc_ipa_to_dma_addr(buf->fl->cctx, buf->dma_addr), size);
++				 buf->dma_addr, size);
+ }
+ 
+ static const struct dma_buf_ops fastrpc_dma_buf_ops = {
+@@ -1237,7 +1227,7 @@ static int fastrpc_get_args(u32 kernel, struct fastrpc_invoke_ctx *ctx)
+ 				goto bail;
+ 
+ 			rpra[i].buf.pv = args - ctx->olaps[oix].offset;
+-			pages[i].addr = ctx->buf->dma_addr -
++			pages[i].addr = ctx->buf->dsp_addr -
+ 					ctx->olaps[oix].offset +
+ 					(pkt_size - rlen);
+ 			pages[i].addr = pages[i].addr &	PAGE_MASK;
+@@ -1363,7 +1353,7 @@ static int fastrpc_invoke_send(struct fastrpc_session_ctx *sctx,
+ 	msg->ctx = ctx->ctxid | fl->pd;
+ 	msg->handle = handle;
+ 	msg->sc = ctx->sc;
+-	msg->addr = ctx->buf ? ctx->buf->dma_addr : 0;
++	msg->addr = ctx->buf ? ctx->buf->dsp_addr : 0;
+ 	msg->size = roundup(ctx->msg_sz, PAGE_SIZE);
+ 	fastrpc_context_get(ctx);
+ 
+@@ -1739,7 +1729,7 @@ static int fastrpc_init_create_process(struct fastrpc_user *fl,
+ 	args[2].length = inbuf.filelen;
+ 	args[2].fd = init.filefd;
+ 
+-	pages[0].addr = imem->dma_addr;
++	pages[0].addr = imem->dsp_addr;
+ 	pages[0].size = imem->size;
+ 
+ 	args[3].ptr = (u64)(uintptr_t) pages;
+@@ -2221,7 +2211,7 @@ static int fastrpc_req_mmap(struct fastrpc_user *fl, char __user *argp)
+ 	args[0].ptr = (u64) (uintptr_t) &req_msg;
+ 	args[0].length = sizeof(req_msg);
+ 
+-	pages.addr = buf->dma_addr;
++	pages.addr = buf->dsp_addr;
+ 	pages.size = buf->size;
+ 
+ 	args[1].ptr = (u64) (uintptr_t) &pages;

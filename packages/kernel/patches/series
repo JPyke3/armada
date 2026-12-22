@@ -134,6 +134,7 @@
 
 # ============== SoC / Platform ==============
 0569-soc-qcom-smp2p-reset-inbound-state-only-on-restart.patch
+0571-misc-fastrpc-keep-the-DMA-address-with-the-buffer.patch
 0504-mailbox-qcom-ipcc-mask-summary-irq-for-suspend-to-ram.patch
 0505-msm_gem-lock-before-put_iova_spaces.patch
 0204-thermal-qcom-tsens-mask-lower-threshold-irqs-across-suspend.patch
