@@ -273,7 +273,7 @@ mkdir -p "$SAVE_DIR" "$tmp/backlight/panel"
 touch "$tmp/backlight/panel/bl_power"
 ln -s "$lease_socket" "$SESSION_RUNTIME/gamescope-0"
 ln -s "$lease_socket" "$SESSION_RUNTIME/gamescope-1"
-source <(sed -n '/^each_gamescope()/,/^mute_audio()/p' "$FAKE_SUSPEND" |
+source <(sed -n '/^each_gamescope()/,/^lights_off()/p' "$FAKE_SUSPEND" |
     sed "s@/sys/class/backlight@$tmp/backlight@g")
 log() { :; }
 run_session() { [[ "$1" == gamescope-0 || "$4" == 0 ]]; }
@@ -281,6 +281,27 @@ display_off
 [[ "$(<"$tmp/backlight/panel/bl_power")" == 4 ]]
 display_on
 [[ "$(<"$tmp/backlight/panel/bl_power")" == 0 ]]
+
+as_session() {
+    case "$*" in
+        "pactl get-default-sink") echo "$default_sink" ;;
+        "pactl get-sink-mute "*) echo "Mute: $muted" ;;
+        *) echo "$*" >> "$tmp/audio" ;;
+    esac
+}
+default_sink=headphones
+muted=yes
+mute_audio
+unmute_audio
+[[ ! -e "$tmp/audio" ]]
+muted=no
+mute_audio
+default_sink=speakers
+unmute_audio
+diff -u - "$tmp/audio" <<'EOF'
+pactl set-sink-mute headphones 1
+pactl set-sink-mute headphones 0
+EOF
 
 WAKE_FLAG="$tmp/wake"
 WAKE_DEV=

@@ -69,8 +69,19 @@ display_on() {
     for bl in /sys/class/backlight/*/bl_power; do [[ -w "$bl" ]] && echo 0 > "$bl" 2>/dev/null || true; done
 }
 
-mute_audio()   { as_session wpctl set-mute @DEFAULT_AUDIO_SINK@ 1 2>/dev/null || true; }
-unmute_audio() { as_session wpctl set-mute @DEFAULT_AUDIO_SINK@ 0 2>/dev/null || true; }
+mute_audio() {
+    local sink
+    sink="$(as_session pactl get-default-sink 2>/dev/null)" || return 0
+    [[ "$(LC_ALL=C as_session pactl get-sink-mute "$sink" 2>/dev/null)" == "Mute: no" ]] || return 0
+    if as_session pactl set-sink-mute "$sink" 1 2>/dev/null; then
+        printf '%s\n' "$sink" > "$SAVE_DIR/audio-sink"
+    fi
+}
+
+unmute_audio() {
+    [[ -s "$SAVE_DIR/audio-sink" ]] || return 0
+    as_session pactl set-sink-mute "$(<"$SAVE_DIR/audio-sink")" 0 2>/dev/null || true
+}
 
 lights_off() { timeout 5 /usr/bin/armada-rgb sleep || log "armada-rgb sleep failed"; }
 lights_on()  { timeout 5 /usr/bin/armada-rgb wake || log "armada-rgb wake failed"; }
