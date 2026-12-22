@@ -1,6 +1,6 @@
-From 306c05cc722ce817813f3c22dce5c1b428dbbf79 Mon Sep 17 00:00:00 2001
+From 241949700d3d11b546a87a41b694abedb3bea360 Mon Sep 17 00:00:00 2001
 From: Jacob Pyke <github@pyk.ee>
-Date: Wed, 23 Dec 2026 04:22:17 +0700
+Date: Wed, 23 Dec 2026 05:18:08 +0700
 Subject: [PATCH] feat(mangoapp): export game frame times and resident memory
  for View
 
@@ -16,18 +16,22 @@ the target over Wayland while the X11 request still holds an old value.
 Discard intervals longer than the three-second data timeout so the first
 frame after a gap cannot flatten the graph or skew the new 1% low.
 
+
+The first app frame after a focus change can carry time spent in the
+previous app. Use it as the start of the next interval. Ignore messages
+that carry only display timing when tracking the focused app.
 ---
- src/app/armada_view_frames.h | 97 ++++++++++++++++++++++++++++++++++++
- src/app/main.cpp             | 24 +++++----
- 2 files changed, 112 insertions(+), 9 deletions(-)
+ src/app/armada_view_frames.h | 100 +++++++++++++++++++++++++++++++++++
+ src/app/main.cpp             |  24 +++++----
+ 2 files changed, 115 insertions(+), 9 deletions(-)
  create mode 100644 src/app/armada_view_frames.h
 
 diff --git a/src/app/armada_view_frames.h b/src/app/armada_view_frames.h
 new file mode 100644
-index 0000000..f106d44
+index 0000000..1be5f2e
 --- /dev/null
 +++ b/src/app/armada_view_frames.h
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,100 @@
 +#pragma once
 +
 +#include <chrono>
@@ -46,9 +50,12 @@ index 0000000..f106d44
 +    bool enabled() const { return !root.empty(); }
 +
 +    bool sample(uint32_t app, uint64_t duration_ns) {
++        if (duration_ns == UINT64_MAX)
++            return false;
 +        if (app != current_app) {
 +            current_app = app;
 +            samples.clear();
++            return false;
 +        }
 +        constexpr int64_t timeout_ns = 3'000'000'000;
 +        if (!app || app == 769 || app == UINT32_MAX || !duration_ns || duration_ns > timeout_ns)
