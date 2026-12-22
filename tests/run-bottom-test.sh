@@ -237,11 +237,23 @@ grep -Fxq 'ExecStart=/usr/libexec/armada/bottom-gamescope' "$GAMESCOPE_SERVICE"
 grep -Fxq 'ExecStopPost=/usr/bin/rm -f %t/armada-bottom-env %t/gamescope-secondary' "$GAMESCOPE_SERVICE"
 grep -Fxq 'Restart=always' "$GAMESCOPE_SERVICE"
 
-# A gamescope restart must take Plasma with it; KWin outlives a dead X display.
+ready=$(sed -n "s/^ExecStartPost=\/usr\/bin\/bash -c '\(.*\)'$/\1/p" "$GAMESCOPE_SERVICE")
+[[ -n "$ready" ]]
+ready=${ready//%t/$tmp/runtime}
+rm "$tmp/runtime/armada-bottom-env" "$tmp/runtime/gamescope-secondary"
+timeout 3 bash -c "$ready" &
+waiting=$!
+sleep 0.1
+kill -0 "$waiting"
+ln -s "$lease_socket" "$tmp/runtime/gamescope-secondary"
+sleep 0.1
+kill -0 "$waiting"
+touch "$tmp/runtime/armada-bottom-env"
+wait "$waiting"
 grep -Fxq 'PartOf=armada-bottom-gamescope.service' "$BOTTOM_SERVICE"
 grep -Fxq 'WantedBy=gamescope-session-plus@steam.service' "$BOTTOM_SERVICE"
 grep -Fxq 'After=armada-bottom-gamescope.service' "$BOTTOM_SERVICE"
-grep -Fxq 'ExecStart=/usr/bin/armada-run-bottom -- /usr/libexec/armada/armada-plasma-session bottom' "$BOTTOM_SERVICE"
+grep -Fxq 'ExecStart=/usr/bin/armada-run-bottom -- /usr/bin/env -u DISPLAY -u WAYLAND_SOCKET DISABLE_GAMESCOPE_WSI=1 /usr/bin/armada-view' "$BOTTOM_SERVICE"
 grep -Fxq 'Restart=always' "$BOTTOM_SERVICE"
 grep -Fxq 'ExecStartPre=/usr/bin/touch %t/armada-bottom-screen-active' "$BOTTOM_SERVICE"
 grep -Fxq 'ExecStopPost=/usr/bin/rm -f %t/armada-bottom-screen-active' "$BOTTOM_SERVICE"
@@ -252,6 +264,30 @@ grep -Fq 'timeout 5 /usr/bin/armada-rgb sleep' "$FAKE_SUSPEND"
 grep -Fq 'timeout 5 /usr/bin/armada-rgb wake' "$FAKE_SUSPEND"
 grep -A1 '^    display_off ' "$FAKE_SUSPEND" | grep -Fxq '    lights_off'
 grep -B1 -Fx '    display_on' "$FAKE_SUSPEND" | grep -Fxq '    lights_on'
+
+SESSION_RUNTIME="$tmp/runtime"
+SAVE_DIR="$tmp/save"
+mkdir -p "$SAVE_DIR" "$tmp/backlight/panel"
+touch "$tmp/backlight/panel/bl_power"
+ln -s "$lease_socket" "$SESSION_RUNTIME/gamescope-0"
+ln -s "$lease_socket" "$SESSION_RUNTIME/gamescope-1"
+source <(sed -n '/^each_gamescope()/,/^mute_audio()/p' "$FAKE_SUSPEND" |
+    sed "s@/sys/class/backlight@$tmp/backlight@g")
+log() { :; }
+run_session() { [[ "$1" == gamescope-0 || "$4" == 0 ]]; }
+display_off
+[[ "$(<"$tmp/backlight/panel/bl_power")" == 4 ]]
+display_on
+[[ "$(<"$tmp/backlight/panel/bl_power")" == 0 ]]
+
+WAKE_FLAG="$tmp/wake"
+WAKE_DEV=
+touch "$WAKE_FLAG"
+source <(sed -n '/^wait_for_wake()/,/^}/p' "$FAKE_SUSPEND")
+armada_lid_closed() { return 1; }
+sleep() { exit 1; }
+wait_for_wake
+[[ ! -e "$WAKE_FLAG" ]]
 
 bash -n "$RUN_BOTTOM" "$BOTTOM_GAMESCOPE" "$BOTTOM_READY" "$FAKE_SUSPEND"
 printf 'bottom-screen session tests passed\n'
