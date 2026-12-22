@@ -1,4 +1,5 @@
 import asyncio
+import logging
 
 from armada_control.calibration import (
     begin_session,
@@ -56,9 +57,58 @@ from armada_control.system import (
 from armada_control.tweaks import load_compat_applied, patch_tweaks, save_compat_applied, save_tweaks
 from armada_control.fan_curves import get_state as get_fans_state, save_all as save_fan_curves, save_charging_pwm
 from armada_control.fan_sensors import get_current_temp
+from armada_control.view_control import ViewControl, fan_curves_payload, power_payload
 
 
 class Plugin:
+    def __init__(self):
+        self._view = ViewControl()
+
+    async def _main(self):
+        try:
+            await self._view.start({
+                "get_config": (self.get_config, ()),
+                "save_power_profile": (self.save_power_profile, (str, dict), (1, power_payload)),
+                "set_swipe_gestures_enabled": (self.set_swipe_gestures_enabled, (bool,)),
+                "set_ssh_enabled": (self.set_ssh_enabled, (bool,)),
+                "set_gyro_enabled": (self.set_gyro_enabled, (bool,)),
+                "set_gyro_orientation": (self.set_gyro_orientation, (str,)),
+                "set_mtp_enabled": (self.set_mtp_enabled, (bool,)),
+                "get_panel_calibration": (self.get_panel_calibration, ()),
+                "get_panel_rate": (self.get_panel_rate, ()),
+                "calibrate_panel": (self.calibrate_panel, ()),
+                "step_panel": (self.step_panel, (str, str)),
+                "set_panel": (self.set_panel, (str, int)),
+                "save_panel": (self.save_panel, (str,)),
+                "get_bottom_screen_active": (self.get_bottom_screen_active, ()),
+                "set_bottom_screen_enabled": (self.set_bottom_screen_enabled, (bool,)),
+                "set_bottom_screen_brightness": (self.set_bottom_screen_brightness, (int,)),
+                "set_bottom_screen_brightness_sync": (self.set_bottom_screen_brightness_sync, (bool,)),
+                "set_desktop_mode": (self.set_desktop_mode, (str,)),
+                "set_sleep_mode": (self.set_sleep_mode, (str,)),
+                "get_sleep_logs_enabled": (self.get_sleep_logs_enabled, ()),
+                "set_sleep_logs_enabled": (self.set_sleep_logs_enabled, (bool,)),
+                "reapply_perf": (self.reapply_perf, ()),
+                "set_controller_type": (self.set_controller_type, (str,)),
+                "get_rgb": (self.get_rgb, ()),
+                "set_rgb": (self.set_rgb, (bool, bool, str, int, int, int)),
+                "set_charging_fan_pwm": (self.set_charging_fan_pwm, (int,)),
+                "get_fans_state": (self.get_fans_state, ()),
+                "save_fan_curves": (self.save_fan_curves, (dict, list), (0, fan_curves_payload)),
+                "get_current_temp": (self.get_current_temp, ()),
+            })
+        except Exception:
+            logging.getLogger(__name__).exception("Could not start the optional Armada View Control bridge")
+
+    async def _unload(self):
+        await self._view.close()
+
+    async def report_view_lock(self, locked, observed_at):
+        await self._view.report_lock(locked, observed_at)
+
+    async def report_view_focus(self, appid, name=""):
+        self._view.report_focus(appid, name)
+
     # Offload blocking work to a thread so a slow call can't stall Decky's asyncio loop.
     async def get_config(self):
         return await asyncio.to_thread(build_config)
@@ -163,7 +213,7 @@ class Plugin:
         return await asyncio.to_thread(set_bottom_screen_brightness_sync, enabled)
 
     async def set_companion_locked(self, locked):
-        return await asyncio.to_thread(set_companion_locked, locked)
+        return await self._view.mirror_lock(locked, set_companion_locked)
 
     async def get_bottom_screen_active(self):
         return await asyncio.to_thread(bottom_screen_active)

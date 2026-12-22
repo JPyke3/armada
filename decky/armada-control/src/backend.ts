@@ -47,6 +47,10 @@ export const setBottomScreenBrightness = (brightness: number) => call<[number], 
 export const setBottomScreenBrightnessSync = (enabled: boolean) => call<[boolean], boolean>("set_bottom_screen_brightness_sync", enabled);
 export const getBottomScreenActive = () => call<[], boolean>("get_bottom_screen_active");
 export const setCompanionLocked = (locked: boolean) => call<[boolean], boolean>("set_companion_locked", locked);
+export const reportViewLock = (locked: boolean, observedAt: number) =>
+  call<[boolean, number], void>("report_view_lock", locked, observedAt);
+export const reportViewFocus = (appid: number | null, name = "") =>
+  call<[number | null, string], void>("report_view_focus", appid, name);
 export const setDesktopMode = (value: string) => call<[string], string>("set_desktop_mode", value);
 export const setSleepMode = (value: string) => call<[string], string>("set_sleep_mode", value);
 export const getSleepLogsStatus = () => call<[], SleepLogsStatus>("get_sleep_logs_status");
