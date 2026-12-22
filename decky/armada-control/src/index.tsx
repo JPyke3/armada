@@ -1,5 +1,5 @@
 import { definePlugin } from "@decky/api";
-import { getCompatApplied, getCompatMappings, getInitialConfig, getStartupConfig, saveCompatApplied } from "./backend";
+import { getCompatApplied, getCompatMappings, getInitialConfig, getStartupConfig, reportViewFocus, saveCompatApplied } from "./backend";
 import { Content } from "./Content";
 import type { InstalledGame } from "./types";
 import {
@@ -16,6 +16,7 @@ import {
 import { factoryDefaultTransition } from "./lib/protonPolicy";
 import { registerSteamProfileLocalization } from "./lib/steamProfileLocalization";
 import { registerLockWatcher } from "./lib/lockWatcher";
+import { registerViewFocus } from "./lib/viewFocus";
 import { registerLowPowerDownloadEntry } from "./lib/lowPowerDownloads";
 import { registerGameSettingsShortcut } from "./lib/gameSettingsShortcut";
 import { runGameSettingsMutation } from "./lib/gameSettingsQueue";
@@ -24,6 +25,7 @@ export default definePlugin(() => {
   let unregisterLibraryWatcher = () => {};
   const unregisterProfileLocalization = registerSteamProfileLocalization();
   const unregisterLockWatcher = registerLockWatcher();
+  const unregisterViewFocus = registerViewFocus({ steam: window, report: reportViewFocus });
   const unregisterLowPowerDownloadEntry = registerLowPowerDownloadEntry();
   const unregisterGameSettingsShortcut = registerGameSettingsShortcut();
   const persistHandledGames = () => {
@@ -123,6 +125,7 @@ export default definePlugin(() => {
       unregisterLibraryWatcher();
       unregisterProfileLocalization();
       unregisterLockWatcher();
+      unregisterViewFocus();
       unregisterLowPowerDownloadEntry();
       unregisterGameSettingsShortcut();
     },
