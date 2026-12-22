@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - staging
+      - armada-view-r1
   workflow_dispatch:
 
 env:
