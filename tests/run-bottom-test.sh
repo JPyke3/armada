@@ -305,12 +305,18 @@ EOF
 
 WAKE_FLAG="$tmp/wake"
 WAKE_DEV=
-touch "$WAKE_FLAG"
-source <(sed -n '/^wait_for_wake()/,/^}/p' "$FAKE_SUSPEND")
-armada_lid_closed() { return 1; }
+source <(sed -n '/^suspend_until_wake()/,/^}/p' "$FAKE_SUSPEND")
+lid=open
+armada_lid_closed() { [[ "$lid" == closed ]]; }
 sleep() { exit 1; }
-wait_for_wake
+do_suspend() { touch "$WAKE_FLAG"; }
+suspend_until_wake
 [[ ! -e "$WAKE_FLAG" ]]
+
+lid=closed
+do_suspend() { lid=open; }
+suspend_until_wake
+[[ "$lid" == open ]]
 
 bash -n "$RUN_BOTTOM" "$BOTTOM_GAMESCOPE" "$BOTTOM_READY" "$FAKE_SUSPEND"
 printf 'bottom-screen session tests passed\n'

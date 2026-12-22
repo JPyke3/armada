@@ -180,10 +180,13 @@ unblock_input() { pkill -9 -f 'evtest --grab' 2>/dev/null || true; }
 
 # Grab the power key and block until woken, so the wake press resumes us instead
 # of reaching logind/Steam.
-wait_for_wake() {
-    local pdev t0 line lidwasclosed regrabs=0; pdev="$WAKE_DEV"; t0=$SECONDS
+suspend_until_wake() {
+    local pdev t0 line lidwasclosed=0 regrabs=0
     # Clamshell: a closed lid blocks the power button (no waking in a bag); lid-open wakes.
-    lidwasclosed=0; armada_lid_closed 2>/dev/null && lidwasclosed=1
+    armada_lid_closed 2>/dev/null && lidwasclosed=1
+    do_suspend
+    pdev="$WAKE_DEV"
+    t0=$SECONDS
     if [[ -n "$pdev" ]]; then
         log "waiting for wake (power key ${pdev})"
         exec 3< <(evtest --grab "$pdev" 2>/dev/null)
@@ -318,8 +321,7 @@ case "${1:-sleep}" in
         [[ -f "$STATE_FLAG" ]] && exit 0
         # If killed (e.g. unit stopped / timeout), always resume so nothing is stranded.
         trap 'do_resume; exit 0' INT TERM
-        do_suspend
-        wait_for_wake
+        suspend_until_wake
         do_resume
         trap - INT TERM
         ;;
