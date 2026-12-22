@@ -213,7 +213,7 @@ assert plugin_system.set_bottom_screen_brightness_sync(True)
 plugin_system.MEM_SLEEP_PATH = control.MEM_SLEEP_PATH
 assert plugin_system.sleep_modes() == [
     {"data": "s2idle", "label": "Native"},
-    {"data": "fake", "label": "Fake"},
+    {"data": "fake", "label": "Simulated"},
 ]
 
 control.SLEEP_CONFIG.write_text("future_sleep_setting=keep\n")
@@ -225,6 +225,7 @@ assert control.SLEEP_CONFIG.read_text() == (
 )
 assert not control.NM_IGNORE_SLEEP.exists()
 
+control.NM_IGNORE_SLEEP = work / "NetworkManager" / "ignore-sleep"
 assert control.action_set_sleep_mode({"value": "fake"}) == {"value": "fake"}
 assert control.SLEEP_CONFIG.read_text() == (
     "future_sleep_setting=keep\nsuspend_mode=fake\n"
@@ -240,7 +241,7 @@ else:
     raise AssertionError("retired deep sleep setting was accepted")
 
 control.MEM_SLEEP_PATH.write_text("[deep]\n")
-assert plugin_system.sleep_modes() == [{"data": "fake", "label": "Fake"}]
+assert plugin_system.sleep_modes() == [{"data": "fake", "label": "Simulated"}]
 try:
     control.action_set_sleep_mode({"value": "s2idle"})
 except RuntimeError:
@@ -324,10 +325,10 @@ env ARMADA_DEVICE_ENV="$DEVICE_ENV" \
     ARMADA_DEVICE_DIR="$ROOT/system_files/usr/lib/armada/devices" \
     ARMADA_MODEL="AYN Odin 2" ARMADA_SLEEP_CONFIG="$WORK/sleep.conf" \
     ARMADA_MEM_SLEEP_PATH="$WORK/mem_sleep" \
-    ARMADA_NM_IGNORE_SLEEP="$WORK/ignore-sleep" \
+    ARMADA_NM_IGNORE_SLEEP="$WORK/nm/ignore-sleep" \
     "$DEVICE_QUIRKS" >/dev/null
 grep -Fx '[s2idle] deep' "$WORK/mem_sleep" >/dev/null
-[[ -e "$WORK/ignore-sleep" ]]
+[[ -e "$WORK/nm/ignore-sleep" ]]
 
 printf '%s\n' \
     '#!/usr/bin/env bash' \

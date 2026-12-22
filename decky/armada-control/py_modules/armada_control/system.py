@@ -18,7 +18,7 @@ SLEEP_LOG_DROPIN = Path("/etc/systemd/system/systemd-suspend.service.d/90-armada
 PANEL_CALIBRATION = "/usr/libexec/armada/panel-calibration"
 SLEEP_MODE_LABELS = {
     "s2idle": "Native",
-    "fake": "Fake",
+    "fake": "Simulated",
 }
 DESKTOP_MODE_LABELS = {
     "mobile": "Plasma Mobile",

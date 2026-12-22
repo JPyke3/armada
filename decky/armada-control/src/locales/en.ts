@@ -32,7 +32,7 @@ export const en = {
   "options.aggressive": "Aggressive",
   "options.fast": "Fast",
   "options.compatible": "Compatible",
-  "options.fake": "Fake",
+  "options.fake": "Simulated",
   "options.deep": "Deep",
   "options.plasmaMobile": "Plasma Mobile",
   "options.plasmaDesktop": "Plasma Desktop",

@@ -85,7 +85,7 @@ if [[ "${ARMADA_SUSPEND_MODE:-fake}" != "fake" ]]; then
         echo "device-quirks: failed to remove $nm_ignore_sleep" >&2
     fi
 else
-    if ! touch "$nm_ignore_sleep"; then
+    if ! mkdir -p "$(dirname "$nm_ignore_sleep")" || ! touch "$nm_ignore_sleep"; then
         echo "device-quirks: failed to create $nm_ignore_sleep" >&2
     fi
 fi

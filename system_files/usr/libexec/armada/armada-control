@@ -163,7 +163,7 @@ def set_networkmanager_sleep_allowed(allow_sleep):
     if allow_sleep:
         NM_IGNORE_SLEEP.unlink(missing_ok=True)
     else:
-        NM_IGNORE_SLEEP.touch()
+        atomic_write(NM_IGNORE_SLEEP, "")
 
 def get_desktop_mode() -> str:
     # steamos-manager (steamosctl set-default-desktop-session) is the source of truth

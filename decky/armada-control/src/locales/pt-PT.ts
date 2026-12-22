@@ -34,7 +34,7 @@ export const ptPT = {
   "options.aggressive": "Agressivo",
   "options.fast": "Rápido",
   "options.compatible": "Compatível",
-  "options.fake": "Falso",
+  "options.fake": "Simulado",
   "options.deep": "Profundo",
   "options.plasmaMobile": "Plasma Mobile",
   "options.plasmaDesktop": "Plasma Desktop",
