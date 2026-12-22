@@ -35,6 +35,7 @@ export STEAM_GAMESCOPE_VRR_SUPPORTED=1
 export STEAM_MANGOAPP_PRESETS_SUPPORTED=1
 export STEAM_USE_MANGOAPP=1
 if [[ -n "${ARMADA_SECONDARY_CONNECTOR:-}" ]]; then
+    mkdir -p -m 0700 "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/armada-view-frames"
     export ARMADA_VIEW_FRAME_EXPORT=1
 fi
 

@@ -9,7 +9,6 @@ StartLimitIntervalSec=0
 RuntimeDirectory=armada-view-sockets
 RuntimeDirectoryMode=0700
 ExecCondition=/usr/libexec/armada/bottom-gamescope --supported
-Environment=ARMADA_VIEW_POWER_DIR=/run/armada
 ExecStartPre=/usr/bin/touch %t/armada-bottom-screen-active
 ExecStart=/usr/bin/armada-run-bottom -- /usr/bin/env -u DISPLAY -u WAYLAND_SOCKET DISABLE_GAMESCOPE_WSI=1 /usr/bin/armada-view
 ExecStopPost=/usr/bin/rm -f %t/armada-bottom-screen-active

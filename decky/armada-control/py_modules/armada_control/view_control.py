@@ -16,7 +16,7 @@ from pathlib import Path
 
 from .proc import clean_env
 
-SOCKET = Path("/run/armada/view-control.sock")
+SOCKET = Path("/run/armada/view/control.sock")
 MAX_FRAME = 1024 * 1024
 MAX_CLIENTS = 8
 LOCK_LEASE_SECONDS = 2
@@ -140,7 +140,7 @@ class ViewControl:
         if os.environ.get("ARMADA_VIEW_CONTROL") != "1" or self.server is not None:
             return
         account = runtime_account()
-        self._focus = SOCKET.with_name("view-focus")
+        self._focus = SOCKET.with_name("focus")
         fd = os.open(SOCKET.with_suffix(".lock"), os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
         bound = False
         try:

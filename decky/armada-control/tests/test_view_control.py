@@ -52,8 +52,8 @@ class SessionTests(unittest.TestCase):
 class CompanionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.path = self.directory / "view-control.sock"
-        self.focus = self.directory / "view-focus"
+        self.path = self.directory / "control.sock"
+        self.focus = self.directory / "focus"
         self.plugin = main.Plugin()
         self.session = "gaming1"
         self.clock = 100_000
