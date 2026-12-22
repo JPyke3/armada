@@ -13,11 +13,13 @@ do: the vote holds while a CPU runs and drops when the apps subsystem
 power-collapses.
 
 ---
+diff --git a/arch/arm64/boot/dts/qcom/sm8250.dtsi b/arch/arm64/boot/dts/qcom/sm8250.dtsi
+index f415da4..d68485d 100644
 --- a/arch/arm64/boot/dts/qcom/sm8250.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sm8250.dtsi
-@@ -11,6 +11,7 @@
- #include <dt-bindings/clock/qcom,rpmh.h>
+@@ -12,6 +12,7 @@
  #include <dt-bindings/dma/qcom-gpi.h>
+ #include <dt-bindings/firmware/qcom,scm.h>
  #include <dt-bindings/gpio/gpio.h>
 +#include <dt-bindings/interconnect/qcom,icc.h>
  #include <dt-bindings/interconnect/qcom,osm-l3.h>

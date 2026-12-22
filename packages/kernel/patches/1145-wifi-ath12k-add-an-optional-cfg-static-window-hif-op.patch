@@ -15,9 +15,9 @@ Source: https://github.com/RetroidPocket/linux/commit/bdbf8cc0bb5a31a32251f9cdc8
 diff --git a/drivers/net/wireless/ath/ath12k/hif.h b/drivers/net/wireless/ath/ath12k/hif.h
 --- a/drivers/net/wireless/ath/ath12k/hif.h
 +++ b/drivers/net/wireless/ath/ath12k/hif.h
-@@ -32,7 +32,16 @@
+@@ -31,7 +31,16 @@
+ 	void (*ce_irq_disable)(struct ath12k_base *ab);
  	void (*get_ce_msi_idx)(struct ath12k_base *ab, u32 ce_id, u32 *msi_idx);
- 	int (*panic_handler)(struct ath12k_base *ab);
  	void (*coredump_download)(struct ath12k_base *ab);
 +
 +	/* Optional. Re-arm static windows once per bring-up (the target resets them). */

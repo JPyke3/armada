@@ -21,11 +21,11 @@ Signed-off-by: Teguh Sobirin <teguh@sobir.in>
 --- a/sound/soc/qcom/common.c
 +++ b/sound/soc/qcom/common.c
 @@ -215,6 +215,8 @@
- 	}
+ 		return rval;
  
  	switch (cpu_dai->id) {
 +	case QUATERNARY_MI2S_RX:
 +	case QUATERNARY_MI2S_TX:
+ 	case LPI_MI2S_RX_0:
  	case TX_CODEC_DMA_TX_0:
  	case TX_CODEC_DMA_TX_1:
- 	case TX_CODEC_DMA_TX_2:

@@ -16,9 +16,9 @@ Source: https://github.com/RetroidPocket/linux/commit/7d9b6f2688952f71b4125cdb29
 diff --git a/drivers/net/wireless/ath/ath12k/hw.h b/drivers/net/wireless/ath/ath12k/hw.h
 --- a/drivers/net/wireless/ath/ath12k/hw.h
 +++ b/drivers/net/wireless/ath/ath12k/hw.h
-@@ -198,6 +198,9 @@
- 	bool supports_aspm:1;
+@@ -199,6 +199,9 @@
  	bool current_cc_support:1;
+ 	bool supports_cong_ctrl_max_msdus:1;
  
 +	/* 0x8fc on PCIe parts, 0x504 on WPSS-hosted WCN parts */
 +	u32 hal_shadow_base_addr;
@@ -72,7 +72,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/wifi7/hal.h b/drivers/net/wireless/
 diff --git a/drivers/net/wireless/ath/ath12k/wifi7/hw.c b/drivers/net/wireless/ath/ath12k/wifi7/hw.c
 --- a/drivers/net/wireless/ath/ath12k/wifi7/hw.c
 +++ b/drivers/net/wireless/ath/ath12k/wifi7/hw.c
-@@ -492,6 +492,7 @@
+@@ -498,6 +498,7 @@
  		.tcl_ring_retry = false,
  		.reoq_lut_support = false,
  		.supports_shadow_regs = true,
@@ -80,7 +80,15 @@ diff --git a/drivers/net/wireless/ath/ath12k/wifi7/hw.c b/drivers/net/wireless/a
  
  		.num_tcl_banks = 7,
  		.max_tx_ring = 3,
-@@ -756,6 +757,7 @@
+@@ -771,6 +772,7 @@
+ 		.tcl_ring_retry = false,
+ 		.reoq_lut_support = false,
+ 		.supports_shadow_regs = true,
++		.hal_shadow_base_addr = HAL_SHADOW_BASE_ADDR,
+ 
+ 		.num_tcl_banks = 7,
+ 		.max_tx_ring = 3,
+@@ -860,6 +862,7 @@
  		.tcl_ring_retry = false,
  		.reoq_lut_support = false,
  		.supports_shadow_regs = true,

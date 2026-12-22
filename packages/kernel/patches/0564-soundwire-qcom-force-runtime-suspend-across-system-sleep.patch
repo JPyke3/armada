@@ -20,9 +20,9 @@ index d34aff9..c4a7e12 100644
  	u32 wr_fifo_depth;
  	bool clock_stop_not_supported;
 +	bool sleep_suspended;
- };
- 
- struct qcom_swrm_data {
+ 	/* Per-Slave SCP_ADDRPAGE1/2 shadow; -1 = unknown. */
+ 	s16 page1_cache[SDW_MAX_DEVICES + 1];
+ 	s16 page2_cache[SDW_MAX_DEVICES + 1];
 @@ -1835,7 +1836,29 @@ static int __maybe_unused swrm_runtime_suspend(struct device *dev)
  	return 0;
  }

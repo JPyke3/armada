@@ -12,9 +12,9 @@ Signed-off-by: Teguh Sobirin <teguh@sobir.in>
 ---
  drivers/net/wireless/ath/ath12k/core.h      |  1 +
  drivers/net/wireless/ath/ath12k/wifi7/hal.c |  7 ++
- drivers/net/wireless/ath/ath12k/wifi7/hw.c  | 88 +++++++++++++++++++++
+ drivers/net/wireless/ath/ath12k/wifi7/hw.c  | 89 +++++++++++++++++++++
  drivers/net/wireless/ath/ath12k/wifi7/pci.c | 22 ++++++
- 4 files changed, 118 insertions(+)
+ 4 files changed, 119 insertions(+)
 
 diff --git a/drivers/net/wireless/ath/ath12k/core.h b/drivers/net/wireless/ath/ath12k/core.h
 index 990934ec92fc..6583e0be5f66 100644
@@ -50,9 +50,9 @@ diff --git a/drivers/net/wireless/ath/ath12k/wifi7/hw.c b/drivers/net/wireless/a
 index df045ddf42da..1eebfbb5f7a7 100644
 --- a/drivers/net/wireless/ath/ath12k/wifi7/hw.c
 +++ b/drivers/net/wireless/ath/ath12k/wifi7/hw.c
-@@ -709,6 +709,94 @@ static const struct ath12k_hw_params ath12k_wifi7_hw_params[] = {
- 
+@@ -723,6 +723,95 @@ static const struct ath12k_hw_params ath12k_wifi7_hw_params[] = {
  		.host_alloc_ml_id = true,
+ 		.advertise_iface_mac_pool = false,
  	},
 +	{
 +		.name = "wcn7860 hw2.0",
@@ -69,6 +69,7 @@ index df045ddf42da..1eebfbb5f7a7 100644
 +		.max_radios = 2,
 +		.single_pdev_only = true,
 +		.qmi_service_ins_id = ATH12K_QMI_WLFW_SERVICE_INS_ID_V01_WCN7850,
++		.qmi_max_chunk_size = SZ_512K,
 +		.internal_sleep_clock = true,
 +
 +		.hw_ops = &qcc2072_ops,

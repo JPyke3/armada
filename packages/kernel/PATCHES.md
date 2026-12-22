@@ -6,15 +6,13 @@ commit, or `armada` for original work; a URL source with no `notes` is verbatim.
 A patch entry's `upstream` is `local` for an Armada-authored change, `unknown` when
 no equivalent submission was found, or a permanent URL to the upstream submission.
 
-- `patches/0000-tools-linux-types.h-Add-128-bit-integer-types-for-arm64-UAPI-structures.patch`
-  source: https://git.kernel.org/torvalds/c/10a47fb67340bca274276faf855d7d460afd9a7a
-  upstream: https://git.kernel.org/torvalds/c/10a47fb67340bca274276faf855d7d460afd9a7a
 - `patches/0002-qcom-dispcc-sm8550-Fix-disp_cc_mdss_mdp_clk_src.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0002-qcom-dispcc-sm8550-Fix-disp_cc_mdss_mdp_clk_src.patch
   upstream: unknown
 - `patches/0004-drm-msm-a6xx-Enable-IFPC-on-Adreno-740.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0004-drm-msm-a6xx-Enable-IFPC-on-Adreno-740.patch
   upstream: unknown
+  notes: Move the A740 IFPC changes to the separate A7xx catalog in Linux 7.4.
 - `patches/0010-msm-resource-cleanup.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/packages/linux/patches/7.0/0010-msm-resource-cleanup.patch
   upstream: unknown
@@ -22,10 +20,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0048-drm-msm-dsi-reparent-byte-pixel-src-to-xo-on-disable.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0048-drm-msm-dsi-reparent-byte-pixel-src-to-xo-on-disable.patch
   upstream: unknown
-- `patches/0048a-drm-msm-dsi-round-byte-clock-rate-after-reparenting-to-PLL.patch`
-  source: https://git.kernel.org/torvalds/c/2028280686f4fa78e2f1f6dede4b6c1fd782b9e3
-  upstream: https://lore.kernel.org/r/20260903-fix-eliza-dsi-v1-1-3474a6c9f2e0@oss.qualcomm.com
-  notes: Context of the struct msm_dsi_host hunk refreshed to apply after `0048`.
+  notes: Use the byte interface clock divider field as context after Linux 7.4 moved byte clock rounding.
 - `patches/0048b-drm-msm-dsi-fix-pll-init-in-bonded-mode.patch`
   source: armada
   upstream: local
@@ -73,18 +68,15 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0028-drm-panel-Add-panel-driver-for-Chipone-ICNA35XX-base.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0028-drm-panel-Add-panel-driver-for-Chipone-ICNA35XX-base.patch
   upstream: https://lore.kernel.org/r/20260607-icna35xx-v4-2-64de514add34@gmail.com
-  notes: The carried implementation differs from the linked upstream submission and is ported to Linux 7.2's managed DRM panel allocator.
+  notes: Adapt the upstream Chipone driver to Armada panel compatibles and 60 Hz and 120 Hz modes.
 - `patches/0051-gpu-panel-add-Pocket-ACE-panel-driver.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0051-gpu-panel-add-Pocket-ACE-panel-driver.patch
   upstream: unknown
-  notes: Ported to Linux 7.2's managed DRM panel allocator.
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper.
 - `patches/0052-gpu-panel-add-Pocket-DMG-panel-driver.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0052-gpu-panel-add-Pocket-DMG-panel-driver.patch
   upstream: unknown
-  notes: Ported to Linux 7.2's managed DRM panel allocator.
-- `patches/0053-gpu-panel-st7703-add-Pocket-DS-lower-panel.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/7651a1b97d762d2c7dc335fa82a7a254c3a12927/projects/ROCKNIX/devices/SM8550/patches/linux/0053-gpu-panel-st7703-add-Pocket-DS-lower-panel.patch
-  upstream: https://lore.kernel.org/r/20260723-b4-st7703-pocketds-lower-v1-2-e3db246589f4@gmail.com
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper.
 - `patches/0055_Synaptics-TD4328-LCD-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0055_Synaptics-TD4328-LCD-panel.patch
   upstream: https://lore.kernel.org/r/20240424-ayn-odin2-initial-v1-4-e0aa05c991fd@gmail.com
@@ -92,11 +84,11 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0056_Xm-Plus-XM91080G-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0056_Xm-Plus-XM91080G-panel.patch
   upstream: unknown
-  notes: Ported to Linux 7.2's managed DRM panel allocator.
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper.
 - `patches/0057_DDIC-CH13726A-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0057_DDIC-CH13726A-panel.patch
   upstream: unknown
-  notes: Retains additional compatibles and the 120 ms sleep-out delay, using Linux 7.2's managed DRM panel allocator.
+  notes: Keep the extra panel compatibles and 120 ms sleep-out delay with the Linux 7.4 DRM orientation helper.
 - `patches/0059-drm-panel-add-brightness-levels-helper.patch`
   source: armada
   upstream: not submitted
@@ -106,11 +98,11 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0060a-drm-panel-icna35xx-add-mangmi-pocket-max.patch`
   source: https://github.com/ROCKNIX/distribution/blob/807c74fc46c124891d8aa9b57a68533d38e9a6b2/projects/ROCKNIX/devices/SM8250/patches/linux/0057_Chipone-ICNA35XX-panel.patch
   upstream: unknown
-  notes: Ports the Pocket Max init sequence, four vendor modes and per-panel shutdown delays onto Armada's Linux 7.2 managed-panel driver while retaining Armada's luminance-linear backlight scale.
+  notes: Retain the Pocket Max initialization sequence, four modes and shutdown delays with the shared brightness scale.
 - `patches/0518-ROCKNIX-odin3-panel-frame-length-calibration.patch`
   source: https://github.com/ROCKNIX/distribution/blob/abfdcfb57ff42180a50fca60a2a150641608d57e/projects/ROCKNIX/devices/SM8750/patches/linux/0518-ROCKNIX-odin3-panel-frame-length-calibration.patch
   upstream: unknown
-  notes: Context refreshed onto Armada's 0060 and 0060a; the code is unchanged.
+  notes: Refresh the calibration hooks for the Linux 7.4 panel orientation API.
 - `patches/0518a-drm-panel-icna35xx-serialise-live-frame-length-writes.patch`
   source: armada
   upstream: local
@@ -123,10 +115,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0105a-drm-panel-retroid-il97680a.patch`
   source: https://github.com/JPyke3/linux/commit/c102403bfcfe545d34e7124630f60e56d090753b
   upstream: not submitted
-- `patches/0105b-drm-panel-il97680a-backport-orientation-helper.patch`
-  source: armada
-  upstream: not applicable
-  notes: Only renames drm_of_get_panel_orientation() to of_drm_get_panel_orientation() for Linux 7.2.6. Drop when the base kernel provides the new name.
 - `patches/0108-drm-msm-dpu-send-the-flip-event-after-the-vblank-irq.patch`
   source: https://github.com/portare-ch/portareos/blob/be06100b6d127692ed99401d23980fc04888ae01/projects/PortareOS/devices/SM8550/patches/linux/1098-drm-msm-dpu-send-the-flip-event-after-the-vblank-irq.patch
   upstream: unknown
@@ -138,7 +126,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0110-drm-msm-dpu-offline-sde-rotator.patch`
   source: https://github.com/retroforge-linux/os-build/blob/e765167cd4c7dad03a8ed1419260c638e60d4d09/kernel/patches/0385-drm-msm-dpu-offline-sde-rotator.patch
   upstream: unknown
-  notes: Ported to Linux 7.2.6 without the source tree's msm_framebuffer_cleanup() crtc and msm_gem_new() reservation arguments (its 0330 and 0230), and to Armada's SSPP requirements, including the plane's LUT requirement, with fixes to job locking, power, scratch slot reuse, release and unmapping, rotated plane checks and teardown.
+  notes: Pass NULL to msm_gem_new() for scratch buffers and retain Armada's framebuffer, plane LUT and rotator job fixes.
 - `patches/0110a-drm-msm-dpu-fetch-the-shown-part-of-a-plane-on-the-offline-rotator.patch`
   source: https://github.com/retroforge-linux/os-build/blob/e765167cd4c7dad03a8ed1419260c638e60d4d09/kernel/patches/0389-drm-msm-dpu-fetch-the-shown-part-of-a-plane-on-the-offline-rotator.patch
   upstream: unknown
@@ -157,14 +145,14 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0062-gpu-drm-panel-add-wt0630-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0062-gpu-drm-panel-add-wt0630-panel.patch
   upstream: https://lore.kernel.org/r/20260625-topic-sm8650-ayaneo-pocket-s2-r63419-v8-2-8570e692143e@linaro.org
-  notes: Ported to Linux 7.2's managed DRM panel allocator.
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper.
 - `patches/0063-gpu-drm-panel-add-wt0600-1k-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0063-gpu-drm-panel-add-wt0600-1k-panel.patch
-  notes: Standalone single-DSI driver for the 1080x1920 60Hz WT0600 panel (Pocket S 1K) from ROCKNIX PR #3007.
+  notes: Keep the standalone 1080x1920 60 Hz driver with the Linux 7.4 DRM orientation helper.
 - `patches/0104-drm-panel-Add-Retroid-Pocket-6-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0104-drm-panel-Add-Retroid-Pocket-6-panel.patch
   upstream: unknown
-  notes: Ported to Linux 7.2's managed DRM panel allocator.
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper.
 - `patches/0104a-drm-panel-visionox-vtdr6130-add-sm8250.patch`
   source: https://github.com/armada-os/armada/issues/327
   upstream: unknown
@@ -179,15 +167,15 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0060-backlight-Add-SY7758-LED-driver.patch`
   source: https://patchwork.kernel.org/project/dri-devel/patch/20260529-topic-sm8650-ayaneo-pocket-s2-sy7758-v5-2-03aacd49747c@linaro.org/
   upstream: https://lore.kernel.org/r/178300990349.2239788.13080024963462152507.b4-ty@b4
-  notes: Armada made the enable GPIO optional (`devm_gpiod_get_optional`). The AYANEO Pocket DS wires no discrete enable line to its SY7758, and requiring one left the whole lower DSI chain deferred; boards that do have one are unaffected. The binding patch carries the matching change.
+  notes: Make the enable GPIO optional in the upstream driver for boards without a dedicated pin.
 - `patches/0060-dt-bindings-silergy-sy7758.patch`
   source: https://patchwork.kernel.org/project/dri-devel/patch/20260529-topic-sm8650-ayaneo-pocket-s2-sy7758-v5-1-03aacd49747c@linaro.org/
   upstream: https://lore.kernel.org/r/178300990349.2239788.13080024963462152507.b4-ty@b4
-  notes: Armada dropped `enable-gpios` from the required list to match the driver change above; the AYANEO Pocket DS reaches its SY7758 without a separately described enable pin.
+  notes: Allow boards without a dedicated enable GPIO in the upstream binding.
 - `patches/0054-regulator-add-sgm3804-i2c-regulator-for-panel-power-.patch`
   source: armada
   upstream: local
-  notes: Armada adds compatibility for existing flat fixed-5-V nodes; child-regulator nodes use the Linux 7.2 upstream behavior unchanged.
+  notes: Keep flat fixed-voltage nodes working alongside the upstream child regulators.
 - `patches/0056-backlight-aw99706-enable-hwen-before-chip-id-read.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0056-backlight-aw99706-enable-hwen-before-chip-id-read.patch
   upstream: unknown
@@ -197,9 +185,11 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0066-regulator-add-qcom-pm8150l-lcdb.patch`
   source: https://github.com/ROCKNIX/distribution/blob/807c74fc46c124891d8aa9b57a68533d38e9a6b2/projects/ROCKNIX/devices/SM8250/patches/linux/0066-regulator-add-qcom-pm8150l-lcdb.patch
   upstream: unknown
+  notes: Refresh the regulator Kconfig and Makefile context for Linux 7.4.
 - `patches/0015-touchscreen-edt-ft5x06-allow-to-override-input-name.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8250/patches/linux/0015-touchscreen-edt-ft5x06-allow-to-override-input-name.patch
   upstream: https://lore.kernel.org/r/20260409-ft5x06-label-v1-1-21e8a9ae9a60@gmail.com
+  notes: Refresh the input device name assignment for Linux 7.4.
 - `patches/0030-input-rmi4-add-reset-gpio.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0030-input-rmi4-add-reset-gpio.patch
   upstream: https://lore.kernel.org/r/20250210050220.634497-2-felix@kaechele.ca
@@ -255,7 +245,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0069-input-misc-add-konkr-sysbtn-MCU-system-buttons.patch`
   source: https://github.com/ROCKNIX/distribution/blob/024028b4f3fdd139ae1e575efb25914b8f76595d/projects/ROCKNIX/devices/SM8750/patches/linux/0069-input-misc-add-konkr-sysbtn-MCU-system-buttons.patch
   upstream: unknown
-  notes: Updated to ROCKNIX #3089, which adds the MCU-rendered stick lighting effects (sysfs "effect": static/breath/rainbow) and fixes the PM notifier to replay the active lighting mode after resume instead of only the last static colour.
+  notes: Keep MCU lighting effects and resume handling with the Linux 7.4 input driver layout.
 - `patches/0069a-input-konkr-sysbtn-add-pocket-fit-mcu.patch`
   source: armada
   upstream: local
@@ -292,7 +282,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0071-HACK-fix-usb-boot-hang.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0071-HACK-fix-usb-boot-hang.patch
   upstream: unknown
-  notes: ROCKNIX carries this workaround in its SM8550 and SM8650 kernels. Armada preserves the normal xHCI readiness handshake on every other SoC.
+  notes: Skip the handshake on SM8550 and SM8650 while retaining the missing-controller check on other platforms.
 - `patches/1000-input-misc-qcom-hv-haptics-sm8750.patch`
   source: https://github.com/ROCKNIX/distribution/blob/47e077d0bbc714abb05afea6b68144b6f28ee19a/projects/ROCKNIX/devices/SM8750/patches/linux/1000-input-misc-qcom-hv-haptics-sm8750.patch
   upstream: unknown
@@ -322,10 +312,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1006-tty-serial-qcom-geni-mask-non-console-irq-on-suspend.patch`
   source: https://github.com/thorch-os/thorch/blob/2614a262d7de3f31bd47a0c92981461146663847/packages/linux-thorch/patches/0010-tty-serial-qcom-geni-mask-non-console-irq-on-suspend.patch
   upstream: unknown
-- `patches/0534-serial-qcom-geni-add-force-suspend-resume-to-system-sleep-callbacks.patch`
-  source: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=d0cd9c8d0fd59bc7d140f3d60cf02e1d80376dab
-  upstream: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=d0cd9c8d0fd59bc7d140f3d60cf02e1d80376dab
-  notes: Backported to Linux 7.2 on top of 1006, re-enabling the masked IRQ when the force suspend or force resume fails.
+  notes: Restore the non-console IRQ on failures in the upstream UART and runtime PM suspend and resume paths.
 - `patches/1007-input-rsinput-drop-the-mcu-supply-across-system-sleep.patch`
   source: armada
   upstream: local
@@ -349,6 +336,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0036_ASoC--qcom--sc8280xp-Add-support-for-Primary-I2S.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0036_ASoC--qcom--sc8280xp-Add-support-for-Primary-I2S.patch
   upstream: https://lore.kernel.org/r/20251008-topic-sm8x50-next-hdk-i2s-v2-3-6b7d38d4ad5e@linaro.org
+  notes: Keep the optional board I2S clock and primary format setup alongside Linux 7.4's MI2S hw_params callback.
 - `patches/0032-ASoC-codecs-aw88166-AYN-Products-Specific-modificati.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0032-ASoC-codecs-aw88166-AYN-Products-Specific-modificati.patch
   upstream: unknown
@@ -365,27 +353,13 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0054c-pwm-sn3112-power-down-across-system-suspend.patch`
   source: armada
   upstream: local
-- `patches/20260424_neil_armstrong_arm64_dts_qcom_sm8_456_50_add_missing_cx_power_domain_to_gcc.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/20260424_neil_armstrong_arm64_dts_qcom_sm8_456_50_add_missing_cx_power_domain_to_gcc.patch
-  upstream: https://lore.kernel.org/r/20260615-topic-sm8x50-tie-gcc-to-cx-v2-0-6b5752dd4747@linaro.org
-- `patches/v9_20260729_qualcomm_crypto_qce_runtime_pm_interconnect.patch`
-  source: https://lore.kernel.org/r/20260729110455.641256-1-kuldeep.singh@oss.qualcomm.com
-  upstream: https://lore.kernel.org/r/20260729110455.641256-1-kuldeep.singh@oss.qualcomm.com
-  notes: Refreshed only its include context for Linux 7.2; runtime-PM and interconnect behavior is unchanged.
-- `patches/v3_20261002_anandu_e_misc_fastrpc_fix_context_leak_and_hang_on_signal_interrupted_invoke.patch`
-  source: https://lore.kernel.org/r/20261002-anandu-fastrpc-interrupted-invoke-v3-v3-1-31e90439d2ba@oss.qualcomm.com
-  upstream: https://lore.kernel.org/r/20261002-anandu-fastrpc-interrupted-invoke-v3-v3-1-31e90439d2ba@oss.qualcomm.com
-  notes: Backported to 7.2's inline wait, and put_work_scheduled uses xchg() instead of fl->lock because the rpmsg callback runs in hard IRQ; the commit message still describes v3.
 - `patches/0569-soc-qcom-smp2p-reset-inbound-state-only-on-restart.patch`
   source: armada
   upstream: local
 - `patches/0504-mailbox-qcom-ipcc-mask-summary-irq-for-suspend-to-ram.patch`
   source: https://github.com/ROCKNIX/distribution/commit/f955f5b6137554253e4d52bbe72f9b4936fb253d
   upstream: not submitted
-  notes: Reworked from ROCKNIX's blanket IRQF_NO_SUSPEND removal: the summary
-  irq is masked (unlazy) only for suspend-to-RAM on the SM8550/SM8750
-  compatibles, so suspend-to-idle keeps the doorbell live and charging can
-  start while asleep.
+  notes: Mask the summary IRQ only during suspend-to-RAM on SM8550 and SM8750 and keep the Linux 7.4 spinlock include.
 - `patches/0505-msm_gem-lock-before-put_iova_spaces.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8250/patches/linux/0505-msm_gem-lock-before-put_iova_spaces.patch
   upstream: unknown
@@ -399,46 +373,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0511-scsi-ufs-qcom-reenable-irq-on-host-reset-failure.patch`
   source: armada
   upstream: local
-- `patches/0533-scsi-ufs-ufs-qcom-enable-only-lane-clocks-in-lane-clock-apis.patch`
-  source: https://git.kernel.org/pub/scm/linux/kernel/git/mkp/scsi.git/commit/?id=f07317a8d57f382ec505597816271dd72ffa20c7
-  upstream: https://git.kernel.org/pub/scm/linux/kernel/git/mkp/scsi.git/commit/?id=f07317a8d57f382ec505597816271dd72ffa20c7
-- `patches/0535-scsi-ufs-core-fast-abort-unsupported-query-idns.patch`
-  source: https://git.kernel.org/pub/scm/linux/kernel/git/mkp/scsi.git/commit/?id=d1fa5cea5dcd72a9ec21b835c572a28c0c3f4fbf
-  upstream: https://git.kernel.org/pub/scm/linux/kernel/git/mkp/scsi.git/commit/?id=d1fa5cea5dcd72a9ec21b835c572a28c0c3f4fbf
-- `patches/0536-scsi-ufs-core-dynamically-disable-timestamp-on-unsupported-devices.patch`
-  source: https://git.kernel.org/pub/scm/linux/kernel/git/mkp/scsi.git/commit/?id=00eec343c7306be7f1103f5002abd77496937ff9
-  upstream: https://git.kernel.org/pub/scm/linux/kernel/git/mkp/scsi.git/commit/?id=00eec343c7306be7f1103f5002abd77496937ff9
 - `patches/0537-usb-xhci-pci-renesas-let-the-controller-power-off-in-suspend.patch`
   source: armada
   upstream: local
-- `patches/0538-scsi-ufs-core-keep-internal-commands-dispatchable-during-error-handling.patch`
-  source: https://git.kernel.org/torvalds/c/b52d695d062095327b944acf7daabbc816ab319b
-  upstream: https://git.kernel.org/torvalds/c/b52d695d062095327b944acf7daabbc816ab319b
-- `patches/0539-scsi-ufs-core-fix-a-deadlock-between-clock-scaling-and-device-commands.patch`
-  source: https://git.kernel.org/torvalds/c/2327df6d2a290af62a6da21b2ad301848bb86002
-  upstream: https://git.kernel.org/torvalds/c/2327df6d2a290af62a6da21b2ad301848bb86002
-  notes: Context refreshed for 7.2.6, which lacks the lock annotations upstream has there.
-- `patches/0539a-scsi-ufs-core-restore-jiffies-conversion-of-device-management-timeouts.patch`
-  source: https://git.kernel.org/torvalds/c/ebf5cab0dd223a36a09742a91be4fea97e46c816
-  upstream: https://git.kernel.org/torvalds/c/ebf5cab0dd223a36a09742a91be4fea97e46c816
-- `patches/0539b-scsi-ufs-core-remove-an-always-false-WARN_ONCE.patch`
-  source: https://git.kernel.org/torvalds/c/cd37a69c367b6a5f685db0ac7d01f08545081a30
-  upstream: https://git.kernel.org/torvalds/c/cd37a69c367b6a5f685db0ac7d01f08545081a30
-- `patches/0539c-scsi-ufs-core-add-a-helper-for-clearing-outstanding_reqs.patch`
-  source: https://git.kernel.org/torvalds/c/22d14117ec1845a81acb3a5c4be325f7e8332f70
-  upstream: https://git.kernel.org/torvalds/c/22d14117ec1845a81acb3a5c4be325f7e8332f70
-- `patches/0539d-scsi-ufs-core-fix-double-completion-in-ufshcd_clear_lu_cmds.patch`
-  source: https://git.kernel.org/torvalds/c/6b9c1f49971e4dfe8b8916f0527d30e97c15f234
-  upstream: https://git.kernel.org/torvalds/c/6b9c1f49971e4dfe8b8916f0527d30e97c15f234
-- `patches/0539e-scsi-ufs-core-fix-double-release-in-ufshcd_eh_timed_out.patch`
-  source: https://git.kernel.org/torvalds/c/3a7e551ae4bcc53f271fc15ab8e930598e28dad8
-  upstream: https://git.kernel.org/torvalds/c/3a7e551ae4bcc53f271fc15ab8e930598e28dad8
-- `patches/0539f-scsi-ufs-core-remove-completed-without-interrupt-path-in-ufshcd_abort.patch`
-  source: https://git.kernel.org/torvalds/c/7cfdfdd6557906fd09cf0a9a564a07012e7fb0c1
-  upstream: https://git.kernel.org/torvalds/c/7cfdfdd6557906fd09cf0a9a564a07012e7fb0c1
-- `patches/0539g-scsi-ufs-core-do-not-release-a-reserved-request-in-ufshcd_abort.patch`
-  source: https://git.kernel.org/torvalds/c/eb2c4847a1cb2f426cfc702364df7a38ebbf730b
-  upstream: https://git.kernel.org/torvalds/c/eb2c4847a1cb2f426cfc702364df7a38ebbf730b
 - `patches/0566-clk-qcom-gcc-sm8550-let-the-pcie-gdscs-collapse-in-suspend.patch`
   source: armada
   upstream: local
@@ -448,6 +385,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0568-arm64-dts-qcom-sm8250-cpu-ddr-votes-active-only.patch`
   source: https://github.com/kettlelinux/kettlelinux/blob/c2849b95b3af9bf6d1d52cefa1e66167a22c86b4/kernel/patches/21-sm8250/0114-arm64-dts-qcom-sm8250-cpu-ddr-votes-active-only.patch
   upstream: unknown
+  notes: Refresh the interconnect include and CPU node context for the Linux 7.4 SM8250 tree.
 - `patches/0512-PCI-qcom-skip-L23-ready-poll-on-SM8550.patch`
   source: armada
   upstream: local
@@ -474,15 +412,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0526-regulator-apply-state-mem-in-s2idle-only-for-opted-in-drivers.patch`
   source: armada
   upstream: local
-- `patches/0514-PCI-qcom-honor-iommu-map-cell-count.patch`
-  source: https://lkml.iu.edu/2609.0/16096.html
-  upstream: https://lore.kernel.org/r/20260907143349.317495-1-mani@kernel.org
 - `patches/0514a-of-property-honor-iommu-cells-in-iommu-map-devlinks.patch`
   source: armada
   upstream: local
-- `patches/0001-pcie-update-sm8550-dtsi.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0001-pcie-update-sm8550-dtsi.patch
-  upstream: https://lore.kernel.org/r/20260611-wake-v2-33-2744251b1181@oss.qualcomm.com
 - `patches/0120-20250728_konradybcio_gpu_cc_power_requirements_reality_check.patch`
   source: https://github.com/ROCKNIX/distribution/blob/ef264a238d5e2ba960145e3fda663dc27de49a80/projects/ROCKNIX/devices/SM8550/patches/linux/0120-20250728_konradybcio_gpu_cc_power_requirements_reality_check.patch
   upstream: https://lore.kernel.org/r/20250728-topic-gpucc_power_plumbing-v1-22-09c2480fe3e6@oss.qualcomm.com
@@ -490,7 +422,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/ROCKNIX/distribution/blob/ef264a238d5e2ba960145e3fda663dc27de49a80/projects/ROCKNIX/devices/SM8550/patches/linux/0121-pmdomain-qcom-rpmhpd-presync-floor-gmu-rails.patch
   source: https://github.com/ROCKNIX/distribution/blob/ef264a238d5e2ba960145e3fda663dc27de49a80/projects/ROCKNIX/devices/SM8750/patches/linux/0052-pmdomain-qcom-rpmhpd-presync-floor-gmu-rails.patch
   upstream: unknown
-  notes: Armada applies the presync_floor and skip_retention_level flags via private descriptors (gfx_gmu for SM8550+SM8750, gmxc_sm8750) so GMU rail pre-sync behavior cannot change on other SoCs; ROCKNIX instead flags the shared gfx/gmxc structs, which would leak onto every SoC sharing them in a combined kernel. SM8250 and SM8650 have no Linux-side voter on these rails (their gpucc/gmu nodes reference only gpucc GDSCs), so the flags would be inert there today; revisit the scoping if the upstream gpucc power plumbing series lands and adds voters on more SoCs.
+  notes: Apply the pre-sync floor only to SM8550 and SM8750 GMU rails because Linux 7.4 already skips retention levels.
 - `patches/0122-interconnect__qcom__sm8550__Enable_QoS_configuration.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0122-interconnect__qcom__sm8550__Enable_QoS_configuration.patch
   upstream: unknown
@@ -509,9 +441,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1031-media-iris-stop-AV1-tier-overwriting-HEVC-tier.patch`
   source: armada
   upstream: local
-- `patches/v9_20260801_sachin_garg_media_iris_cache_work_mode_in_iris_set_stage.patch`
-  source: https://lore.kernel.org/r/20260801-iris_multi_slice-v9-1-bddf1449c280@oss.qualcomm.com
-  upstream: https://lore.kernel.org/r/20260801-iris_multi_slice-v9-1-bddf1449c280@oss.qualcomm.com
 - `patches/1032-media-iris-count-CABAC-cost-in-the-decoder-VSP-clock.patch`
   source: armada
   upstream: local
@@ -536,22 +465,21 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1087-media-iris-release-gen1-input-internal-buffers-when-stopping-before-decode.patch`
   source: https://github.com/shuuri-labs/pocknix-os/blob/97ee6429d6e68f82d10309aeae390b9d2fa4a220/kernel/common/patches/1087-media-iris-release-gen1-input-internal-buffers-when-stopping-before-decode.patch
   upstream: unknown
+  notes: Refresh the buffer release context for Linux 7.4 Iris.
 - `patches/1088-media-iris-defer-gen1-capture-setup-until-the-sequence-is-known.patch`
   source: https://github.com/shuuri-labs/pocknix-os/blob/97ee6429d6e68f82d10309aeae390b9d2fa4a220/kernel/common/patches/1088-media-iris-defer-gen1-capture-setup-until-the-sequence-is-known.patch
   upstream: unknown
+  notes: Keep the deferred capture work alongside the Linux 7.4 instance reference count.
 - `patches/1089-media-iris-never-return-a-gen1-decoded-frame-stamped-zero.patch`
   source: https://github.com/shuuri-labs/pocknix-os/blob/00f393be748c778d117fd98e38b42533785d6b74/kernel/common/patches/1089-media-iris-never-return-a-gen1-decoded-frame-stamped-zero.patch
   upstream: unknown
-- `patches/1037a-media-qcom-iris-Add-request-key-frame-support-for-encoder.patch`
-  source: https://git.kernel.org/torvalds/c/6f62dcefd2494aa9ac01538372353bf07755491e
-  upstream: https://git.kernel.org/torvalds/c/6f62dcefd2494aa9ac01538372353bf07755491e
 - `patches/1038-media-iris-allow-larger-capture-buffer-pools-on-HFI-gen2.patch`
   source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0002-media-iris-allow-larger-capture-buffer-pools-on-HFI-.patch
   upstream: unknown
 - `patches/1039-media-iris-add-deblocking-filter-controls-for-HFI-gen2.patch`
   source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0003-media-iris-Add-deblocking-filter-controls-for-HFI-ge.patch
   upstream: unknown
-  notes: Dropped the inst_fw_cap_milos_enc hunk, since Linux 7.2 has no Milos encoder table.
+  notes: Limit the encoder controls to the SM8550 table and leave the Milos encoder unchanged.
 - `patches/1040-media-iris-preserve-timestamps-on-error-buffers.patch`
   source: https://github.com/radxa-pkg/qcom-va-driver/blob/38b59e5ed90dc64520ac550f05f6230e48d9f441/patches/0004-media-iris-Preserve-timestamps-on-error-buffers.patch
   upstream: unknown
@@ -568,9 +496,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1044-media-v4l2-mem2mem-cancel-the-job-work-on-release.patch`
   source: armada
   upstream: local
-- `patches/1045-media-iris-disable-time-delta-based-rate-control-for-VBR.patch`
-  source: https://git.kernel.org/next/linux-next/c/6eec0f9b5c31f92f2ad659af5984e89b722dfcfb
-  upstream: https://git.kernel.org/next/linux-next/c/6eec0f9b5c31f92f2ad659af5984e89b722dfcfb
 - `patches/1046-media-iris-stop-gen1-rate-control-reading-buffer-timestamps.patch`
   source: https://github.com/Nova-Deck/os-build/blob/fa988acd7b045473031ae447f412d162ec4fc802/kernel/patches/1098-media-iris-stop-gen1-rate-control-reading-buffer-timestamps.patch
   upstream: unknown
@@ -618,22 +543,9 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/OpenHandheldCollective/OpenABL/blob/8f09253f8f93e7d9ff0b5baf3bda87976f0c54ac/Linux/0001-firmware-qcom-scm-allow-QSEECOM-on-OpenABL-s-platforms.patch
   upstream: unknown
   notes: Upstream tested it on SM6115 only. Armada needs it for SM8250, SM8550, SM8650 and SM8750, where OpenABL keeps its settings in UEFI variables.
-- `patches/0001-pcie-update-sm8650-dtsi.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8650/patches/linux/0001-pcie-update-sm8650-dtsi.patch
-  upstream: https://lore.kernel.org/r/20260611-wake-v2-35-2744251b1181@oss.qualcomm.com
 - `patches/0006-add-hw_params-callback-function-to-drm_connector_hdmi_audio_ops.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8550/patches/linux/0006-add-hw_params-callback-function-to-drm_connector_hdmi_audio_ops.patch
   upstream: https://lore.kernel.org/r/20250925040530.20731-1-liujianfeng1994@gmail.com
-- `patches/0007-ASoC-qcom-audioreach-compute-active-channel-maps.patch`
-  source: https://lore.kernel.org/r/20260728-topic-sm8650-ayaneo-pocket-s2-wsa2-fix-v3-1-b29f44720178@linaro.org
-  upstream: https://lore.kernel.org/r/178550094533.136247.8108653420741029312.b4-ty@b4
-- `patches/0008-ASoC-dt-bindings-qcom-sm8250-Add-Ayaneo-Pocket-S2.patch`
-  source: https://lore.kernel.org/r/20260728-topic-sm8650-ayaneo-pocket-s2-wsa2-fix-v3-2-b29f44720178@linaro.org
-  upstream: https://lore.kernel.org/r/178550094533.136247.8108653420741029312.b4-ty@b4
-- `patches/0009-ASoC-qcom-sc8280xp-add-Ayaneo-Pocket-S2-card.patch`
-  source: https://lore.kernel.org/r/20260728-topic-sm8650-ayaneo-pocket-s2-wsa2-fix-v3-3-b29f44720178@linaro.org
-  upstream: https://lore.kernel.org/r/178550094533.136247.8108653420741029312.b4-ty@b4
-  notes: Backported to Armada's Linux 7.2 machine-driver layout; the accepted WSA2 channel map and constraints are unchanged.
 - `patches/0010-ASoC-qcom-add-KONKR-Pocket-FIT-WSA2-card.patch`
   source: armada
   upstream: local
@@ -642,13 +554,10 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: armada
   upstream: local
   notes: Restores the WSA2-to-WSA interface rewrite that ROCKNIX bundled inside its replaced channel-map workaround; the SM8650 topology declares the speaker backend as WSA2, which the shipped ADSP firmware rejects. Gated to `qcom,sm8650`; remove once a corrected topology stops declaring WSA2.
-- `patches/v2_20260420_neil_armstrong_arm64_qcom_sm8650_misc_enhancements.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8650/patches/linux/v2_20260420_neil_armstrong_arm64_qcom_sm8650_misc_enhancements.patch
-  upstream: https://lore.kernel.org/r/20260615-topic-sm8650-upstream-cpu-props-v3-0-eeb6e9fa7581@linaro.org
 - `patches/0063-gpu-drm-panel-add-pocket-fit-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/5cff2f7918ca6bd56d8a884f0837309529a058bc/projects/ROCKNIX/devices/SM8750/patches/linux/0055-gpu-drm-panel-add-pocket-fit-panel.patch
   upstream: unknown
-  notes: Uses the four-mode SM8750 variant and Linux 7.2's managed DRM panel allocator.
+  notes: Use the four-mode SM8750 panel variant with managed allocation and the Linux 7.4 DRM orientation helper.
 - `patches/0064-input-touchscreen-add-rocknix-chipone-tddi.patch`
   source: https://github.com/ROCKNIX/chipone_tddi/commit/af27029fa2b27c4a77d16809298ed5d03c9da5a6
   upstream: unknown
@@ -679,6 +588,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0063_Mangmi-Pocket-Max-HL7139-charge-pump.patch`
   source: https://github.com/ROCKNIX/distribution/blob/807c74fc46c124891d8aa9b57a68533d38e9a6b2/projects/ROCKNIX/devices/SM8250/patches/linux/0063_Mangmi-Pocket-Max-HL7139-charge-pump.patch
   upstream: unknown
+  notes: Keep the Linux 7.4 battery charger entries when registering the HL7139.
 - `patches/0011-qcom-pm8150b-charger.patch`
   source: https://github.com/ROCKNIX/distribution/blob/7b4da83200a051c27b691f4b86c0e06bb79d2bdb/projects/ROCKNIX/devices/SM8250/patches/linux/0011-qcom-pm8150b-charger.patch
   upstream: unknown
@@ -697,10 +607,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0012-ASoC-qcom-q6asm-dai-Change-some-default-periods.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8250/patches/linux/0012-ASoC-qcom-q6asm-dai-Change-some-default-periods.patch
   upstream: unknown
-- `patches/0062_wsa881x-shared-powerdown-gpio.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8250/patches/linux/0062_wsa881x-shared-powerdown-gpio.patch
-  upstream: unknown
-  notes: Ported to Linux 7.2's `GPIOD_OUT_LOW` initialization while retaining the non-exclusive request needed by boards whose two amplifiers share one powerdown GPIO.
 - `patches/0100-revert-force-16bit-audio.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8250/patches/linux/0100-revert-force-16bit-audio.patch
   upstream: unknown
@@ -718,7 +624,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0301-drm-panel-add-ayaneo-ar18-panel.patch`
   source: https://github.com/ROCKNIX/distribution/blob/aa418ad72e3e661b3834f46168bdf183276df2ac/projects/ROCKNIX/devices/SM8550/patches/linux/0064-gpu-drm-panel-add-ar16-4inch-panel.patch
   upstream: not submitted
-  notes: Rewritten for the AYANEO Pocket MICRO 2 ST7123 panel on the mipi_dsi_multi_context API; timings and init sequence from the vendor device tree.
+  notes: Adapt the ST7123 panel sequence for the Pocket MICRO 2 to the multi-command DSI and DRM orientation APIs.
 - `patches/0302-input-touchscreen-add-sitronix-st7123.patch`
   source: https://github.com/raspberrypi/linux/commit/6d4adb6bfea64581dff1c670a17333b63b8ba05d
   upstream: not submitted
@@ -730,28 +636,12 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0304-ASoC-wcd938x-treat-failed-zdet-ramp-as-floating.patch`
   source: armada
   upstream: local
-- `patches/0305-backlight-qcom-wled-always-disable-ovp-irq-at-probe.patch`
-  source: armada
-  upstream: local
 - `patches/0026-dt-bindings-arm-qcom-ids-Add-SoC-ID-for-CQ8725S.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0026-dt-bindings-arm-qcom-ids-Add-SoC-ID-for-CQ8725S.patch
   upstream: https://lore.kernel.org/r/20260605-cq8725s-soc-id-v1-1-bb1ef93de649@gmail.com
 - `patches/0027-soc-qcom-socinfo-Add-CQ8725S-SoC-ID.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0027-soc-qcom-socinfo-Add-CQ8725S-SoC-ID.patch
   upstream: https://lore.kernel.org/r/20260605-cq8725s-soc-id-v1-2-bb1ef93de649@gmail.com
-- `patches/0034-arm64-dts-qcom-sm8750-Add-UART15.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0034-arm64-dts-qcom-sm8750-Add-UART15.patch
-  upstream: https://lore.kernel.org/r/20260605-sm8750-uart15-v1-1-93e660722e61@gmail.com
-- `patches/0033-arm64-dts-qcom-sm8750-gpu-clock-controllers.patch`
-  source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0033-arm64-dts-qcom-sm8750-gpu-clock-controllers.patch
-  upstream: https://git.kernel.org/torvalds/c/f695831a7af1f8d39203357572683981ebe4de77
-- `patches/0038-arm64-dts-qcom-sm8750-Add-GPU-and-GMU-nodes.patch`
-  source: https://git.kernel.org/torvalds/c/9e39531ce39a98a77ddcf58f838a50dbf164092c
-  upstream: https://git.kernel.org/torvalds/c/9e39531ce39a98a77ddcf58f838a50dbf164092c
-  notes: Context of the GPU node hunk refreshed to apply on 7.2.6 (after camcc instead of tcsr_mutex).
-- `patches/0038a-arm64-dts-qcom-sm8750-Add-GPU-cooling.patch`
-  source: https://git.kernel.org/torvalds/c/c4dc1775c7723e9ed1ff74b649fe72d8aa741eb1
-  upstream: https://git.kernel.org/torvalds/c/c4dc1775c7723e9ed1ff74b649fe72d8aa741eb1
 - `patches/0038b-arm64-dts-qcom-sm8750-keep-the-A830-chip-id-0x44050000.patch`
   source: armada
   upstream: local
@@ -768,22 +658,17 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0556a-arm64-dts-qcom-sm8750-add-the-soccp.patch`
   source: armada
   upstream: local
-- `patches/0049-drm-msm-a8xx-Add-support-for-Adreno-830-GPU.patch`
-  source: https://git.kernel.org/torvalds/c/2c94d177a927a25d3eb111fe83694b5f84239069
-  upstream: https://git.kernel.org/torvalds/c/2c94d177a927a25d3eb111fe83694b5f84239069
-- `patches/0049b-drm-msm-a6xx-Honor-perfmode_bw-threshold-on-A8x.patch`
-  source: https://git.kernel.org/torvalds/c/db6a2e4a7ebd4378d03a97f4bef22f8c157240ad
-  upstream: https://git.kernel.org/torvalds/c/db6a2e4a7ebd4378d03a97f4bef22f8c157240ad
 - `patches/0049c-drm-msm-a8xx-accept-the-A830-chip-id-0x44050000.patch`
   source: armada
   upstream: local
 - `patches/0039-wifi-ath12k-add-initial-hardware-definition-for-WCN7.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0039-wifi-ath12k-add-initial-hardware-definition-for-WCN7.patch
   upstream: unknown
-  notes: Armada refreshed only the hardware-parameter insertion context for Linux 7.2's expanded IPQ5332 entry; WCN7860 behavior is unchanged.
+  notes: Uses the QCC2072 retry threshold of 512 KiB for WCN7860 QMI allocations on Linux 7.4.
 - `patches/0040-wifi-ath12k-send-QDSS-config-when-CNSS_QDSS_CFG_MISS.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0040-wifi-ath12k-send-QDSS-config-when-CNSS_QDSS_CFG_MISS.patch
   upstream: unknown
+  notes: Updates the QDSS download context for the Linux 7.4 QMI firmware mode enum and M3 request definitions.
 - `patches/0041-wifi-ath12k-disable-CNSS_QDSS_CFG_MISS_V01-for-the-W.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0041-wifi-ath12k-disable-CNSS_QDSS_CFG_MISS_V01-for-the-W.patch
   upstream: unknown
@@ -796,10 +681,11 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0045-Bluetooth-qca-add-WCN7860-support.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0045-Bluetooth-qca-add-WCN7860-support.patch
   upstream: unknown
-  notes: Armada rebased ROCKNIX's WCN7860 additions onto Linux 7.1 after upstream restructured the QCA Bluetooth switch cases and renamed the power-off helper.
+  notes: Add WCN7860 to the Linux 7.4 QCA switch cases and keep managed power allocation.
 - `patches/0066-scsi-ufs-ufs-qcom-add-sm8750-compatible.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0066-scsi-ufs-ufs-qcom-add-sm8750-compatible.patch
   upstream: unknown
+  notes: Register SM8750 beside SM8650 in the Linux 7.4 UFS match table.
 - `patches/0509-soc-qcom-pmic_glink_altmode-defer-until-mux-switch-ready.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0509-soc-qcom-pmic_glink_altmode-defer-until-mux-switch-ready.patch
   upstream: unknown
@@ -810,21 +696,21 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0517-usb-typec-mux-dont-swallow-EPROBE_DEFER.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0517-usb-typec-mux-dont-swallow-EPROBE_DEFER.patch
   upstream: unknown
-  notes: Retains only array initialization; Linux 7.2.6 includes the probe-deferral fixes.
+  notes: Initialize only the mux array because Linux 7.4 initializes the switch array and defers missing providers.
 - `patches/0603-ASoC-codecs-wcd939x-keep-the-codec-resumed-while-a-ja.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0603-ASoC-codecs-wcd939x-keep-the-codec-resumed-while-a-ja.patch
   upstream: unknown
 - `patches/0060-ASoC-qcom-sc8280xp-enable-MI2S-bit-clock-on-BE-startup.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0060-ASoC-qcom-sc8280xp-enable-MI2S-bit-clock-on-BE-startup.patch
   upstream: unknown
-  notes: Armada combined ROCKNIX's SM8750 clock-reference fix with Armada's Primary-MI2S clock handling while rebasing the shared driver onto Linux 7.1.
+  notes: Keep the MI2S board clock reference count beside the new card data in Linux 7.4.
 - `patches/0072-ASoC-lpass-rx-macro-add-HPH-PCM-mode.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0072-ASoC-lpass-rx-macro-add-HPH-PCM-mode.patch
   upstream: unknown
 - `patches/0073-ASoC-wcd939x-add-HPH-PCM-HiFi-mode.patch`
   source: https://github.com/ROCKNIX/distribution/blob/bcf3b5bc574990b96543484575b06f912153a715/projects/ROCKNIX/devices/SM8750/patches/linux/0073-ASoC-wcd939x-add-HPH-PCM-HiFi-mode.patch
   upstream: unknown
-  notes: Armada keeps the HPH PCM remap off the TX device, whose channel ids overlap the HPH ones, and writes the crosstalk coefficients before the compander-off return.
+  notes: Use the remapped RX channel for both the port and channel mask in Linux 7.4 while leaving TX channels unchanged.
 - `patches/0081-ASoC-wcd939x-fix-headphone-analog-volume-controls.patch`
   source: armada
   upstream: local
@@ -886,13 +772,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: armada
   upstream: local
 - `patches/0540-arm64-signal-reapply-the-ssbs-policy-on-sigreturn.patch`
-  source: armada
-  upstream: local
-- `patches/0618-drm-msm-dp-dont-fail-audio-prepare-when-display-off.patch`
-  source: https://github.com/ROCKNIX/distribution/pull/3187
-  upstream: unknown
-  notes: Imported unchanged from the linked ROCKNIX pull request.
-- `patches/0619-drm-msm-map-submitqueue-priority-onto-high-low.patch`
   source: armada
   upstream: local
 - `patches/0620-drm-msm-a6xx-hfi-irq-clears-only-the-cm3-fault.patch`
@@ -1001,7 +880,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   notes: Maintained directly by Armada with later ROCKNIX updates, including haptics from commit `81a31e3d0f`. Carries Odin 3 peripherals and Armada display, audio, gamepad and suspend settings.
 - `dts/qcs8550-ayaneo-pocket-common.dtsi.patch`
   source: armada
-  notes: Armada keeps volume-up from waking the system, removes the SDHCI capability mask, marks PCIe WAKE# active-low, and idles the codec rail in LPM during s2idle after copying `dts/qcs8550-ayaneo-pocket-common.dtsi`.
+  notes: Use the upstream PCIe and UART11 nodes, preserve the controller pin bias and clock table, and drop IPA with its reserved memory.
 - `dts/qcs8550-ayaneo-pocketace.dts.patch`
   source: armada
   notes: Armada applies this local patch after copying `dts/qcs8550-ayaneo-pocketace.dts`.
@@ -1022,7 +901,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   notes: Armada keeps the AYA Space, Menu, LC, and RC auxiliary keys from waking the system.
 - `dts/qcs8550-ayn-common.dtsi.patch`
   source: armada
-  notes: Armada keeps volume-up from waking the system, removes the SDHCI capability mask, and marks the shared RSInput node as connected to the PM8550B haptics device declared in the same common tree; this covers the AYN and Retroid products that inherit both nodes, including Pocket 6 and Nova. Armada also marks PCIe WAKE# active-low, idles the codec rails in LPM during s2idle, and powers RSInput from `vdd_mcu_3v3` instead of the shared `vreg_bob2`, without always-on, so the driver can cut the MCU in suspend. It also sets `link-frequencies` on the DisplayPort output so the link can train at HBR3; without it the msm DP driver caps it at HBR2.
+  notes: Use the upstream PCIe port label, drop IPA with its reserved memory, and retain the display, input, haptics and suspend settings.
 - `dts/qcs8550-ayn-odin2.dts.patch`
   source: armada
   upstream: local
@@ -1041,7 +920,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   notes: Armada fixes the hall-sensor pinctrl, makes only the lid-open edge wake, corrects touch orientation, and enables DPU dithering on the top panel after copying `dts/qcs8550-ayn-thor.dts`. It also sets `lid-switch` on the power key so it can't wake the device with the lid closed (patches 1306 and 1307). It marks `usb_1` as a Type-C mode switch, so patch 0631 can run USB 2.0 from the UTMI clock while DisplayPort has all four lanes (#959).
 - `dts/sm8650-ayaneo-common.dtsi.patch`
   source: armada
-  notes: Armada keeps volume-up from waking the system, wires the upstream SY7758 driver, marks PCIe WAKE# active-low, idles the codec rails in LPM during s2idle, and keeps the RTC offset in an SDAM cell with the alarm enabled after copying `dts/sm8650-ayaneo-common.dtsi`.
+  notes: Drop IPA with its reserved memory and retain the backlight, PCIe wake, codec, RTC and volume key settings.
 - `dts/sm8650-ayaneo-ps2.dts.patch`
   source: armada
   notes: Armada selects the accepted Pocket S2 WSA2 sound-card mapping after copying the ROCKNIX DTS.
@@ -1052,28 +931,10 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0505-arm64-emulate-unaligned-atomics.patch`
   source: https://github.com/bylaws/linux/commit/7ae989a43ae7e3cb8007ac21c28dacc24c9d8320
   upstream: unknown
-  notes: Rebased patch context for Linux 7.2.3 and Armada's compat-input patch; the strict split-lock semaphore is a mutex that fails page faults fast, and split operations probe both halves for write first and undo the first half when the second cannot be stored.
+  notes: Build the atomic emulation alongside jump labels after the RSI code moved, retaining the split-lock and page fault handling.
 - `patches/0505a-arm64-unaligned-atomics-cover-the-load128-store-exclusive.patch`
   source: armada
   upstream: local
-- `patches/0557-ASoC-codecs-lpass-wsa-macro-switch-to-pm-clock-framework.patch`
-  source: https://git.kernel.org/torvalds/c/cd054a6e272caa97ab808ef6f5588749a1429108
-  upstream: https://patch.msgid.link/20260702-xo-sd-codec-v7-b4-v8-1-d39d0fdb7859@oss.qualcomm.com
-- `patches/0558-ASoC-codecs-lpass-va-macro-switch-to-pm-clock-framework.patch`
-  source: https://git.kernel.org/torvalds/c/eb667d0fbdd38d5a800b9e7aafc9a6c14530b9bf
-  upstream: https://patch.msgid.link/20260702-xo-sd-codec-v7-b4-v8-2-d39d0fdb7859@oss.qualcomm.com
-- `patches/0559-ASoC-codecs-lpass-wsa-macro-use-devm-clk-hw-register-for-mclk.patch`
-  source: https://git.kernel.org/torvalds/c/541735571578b84987868c5662089f73bac36895
-  upstream: https://patch.msgid.link/20260702-xo-sd-codec-v7-b4-v8-3-d39d0fdb7859@oss.qualcomm.com
-- `patches/0560-ASoC-codecs-lpass-tx-macro-switch-to-pm-clock-framework.patch`
-  source: https://git.kernel.org/torvalds/c/b9b23e72abef91ab4689f1467cefc2517042ab26
-  upstream: https://patch.msgid.link/20260707-xo-sd-codec-tx-rx-v2-1-f61b4622f97f@oss.qualcomm.com
-- `patches/0561-ASoC-codecs-lpass-rx-macro-switch-to-pm-clock-framework.patch`
-  source: https://git.kernel.org/torvalds/c/b05482e7ce1b110f86b08a99768ac41e4c9e4dfa
-  upstream: https://patch.msgid.link/20260707-xo-sd-codec-tx-rx-v2-2-f61b4622f97f@oss.qualcomm.com
-- `patches/0562-ASoC-codecs-lpass-tx-rx-macro-check-clk-set-rate-return-value.patch`
-  source: https://git.kernel.org/torvalds/c/b8ca90fafe6adc401601f91d1394ba76bacf67ed
-  upstream: https://patch.msgid.link/20260707-xo-sd-codec-tx-rx-v2-3-f61b4622f97f@oss.qualcomm.com
 - `patches/0563-ASoC-codecs-lpass-macro-force-runtime-suspend-across-system-sleep.patch`
   source: armada
   upstream: local
@@ -1126,13 +987,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   upstream: local
   notes: Adds an optional lid-switch phandle so the power key can't wake the device while the lid is closed (lid sensors only wake on open). Reads the lid through 1306. Enabled on the Duo and Thor.
 
-- `patches/0624-drm-msm-a6xx-increase-gmu-fw-init-timeout.patch`
-  source: https://github.com/RetroidPocket/linux/commit/ba970587a0e1203b6a0934b5b9174886b4c4d24c
-  upstream: https://patchwork.freedesktop.org/patch/753014/
-- `patches/0625-drm-msm-dp-skip-PUSH_IDLE-when-the-link-was-never-enabled.patch`
-  source: https://git.kernel.org/torvalds/c/e249a6e2a130c08bb4d8b0a55cbe29754307e5c9
-  upstream: https://git.kernel.org/torvalds/c/e249a6e2a130c08bb4d8b0a55cbe29754307e5c9
-  notes: Backported to 7.2, where the function is still `msm_dp_bridge_atomic_disable()`; the added check is unchanged. Fixes silent SoC resets on the AYN Thor when a DP disable follows a failed link training (#953).
 - `patches/0626-drm-msm-dp-mask-link-interrupts-while-link-clocks-are-off.patch`
   source: armada
   upstream: local
@@ -1140,7 +994,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0627-phy-qcom-qmp-combo-leave-the-USB-PCS-alone-in-DP-only-mode.patch`
   source: https://lore.kernel.org/all/20261103135051.1668-1-26rote@gmail.com/
   upstream: https://lore.kernel.org/all/20261103135051.1668-1-26rote@gmail.com/
-  notes: 7.2 variant of the v3 patch. 7.2 lacks the phy-next mux rework (89563a152973), so in DP-only mode USB init/exit only take and drop the common reference and don't count the USB user, and the switch/reconfigure hunks are dropped. Fixes USB and then DP failing after an s2idle resume on the AYN Thor with a 4-lane DP sink attached (#959).
+  notes: Skip USB PCS power changes in DP-only mode while the Linux 7.4 mux tracks USB users.
 - `patches/0628-phy-qcom-qmp-combo-dont-disable-the-pipe-clock-when-USB-power-on-fails.patch`
   source: armada
   upstream: local
@@ -1162,7 +1016,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/0632-usb-dwc3-tell-xHCI-that-it-lost-its-state-when-the-core-is-powered-off.patch`
   source: https://lore.kernel.org/all/20261125181116.121-1-26rote@gmail.com/
   upstream: https://lore.kernel.org/all/20261125181116.121-1-26rote@gmail.com/
-  notes: v3 (Acked-by Thinh Nguyen, Cc stable), backported to 7.2: only the host.c include context differs. dwc3 powers the core off on system suspend when USB wakeup is off, as on the Thor, so xhci-plat must reset the controller on resume instead of restoring its saved state. Without it the first s2idle resume with any USB device attached faults (SMMU fault from the USB stream, xHCI Host System Error), with or without DisplayPort (#959).
+  notes: Refresh the DWC3 host context for Linux 7.4 and retain the xHCI reset on power loss.
 
 - `dts/sm7750-retroidpocket-duo.dts`
   source: armada
@@ -1185,12 +1039,12 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1311-drm-panel-add-the-retroid-pocket-duo-lite-plus-top-panel.patch`
   source: https://github.com/spycat88/os-build/blob/1d4ab5e4884522cb6e9755979778eb30caa12d07/kernel/patches/0563-drm-panel-add-the-retroid-pocket-duo-lite-plus-top-panel.patch
   upstream: unknown
-  notes: Rebase panel registration and orientation lookup onto Linux 7.2.6 and shorten the vendor sequence comments.
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper with the shortened vendor sequence comments.
 
 - `patches/1312-drm-panel-add-the-retroid-pocket-duo-lite-plus-bottom-panel.patch`
   source: https://github.com/spycat88/os-build/blob/1d4ab5e4884522cb6e9755979778eb30caa12d07/kernel/patches/0564-drm-panel-add-the-retroid-pocket-duo-lite-plus-bottom-panel.patch
   upstream: unknown
-  notes: Rebase panel registration and orientation lookup onto Linux 7.2.6 and shorten the vendor sequence comments.
+  notes: Use managed panel allocation and the Linux 7.4 DRM orientation helper with the shortened vendor sequence comments.
 
 - `patches/1313-pwm-clk-park-the-line-in-its-sleep-state-at-zero-duty.patch`
   source: https://github.com/spycat88/os-build/blob/1d4ab5e4884522cb6e9755979778eb30caa12d07/kernel/patches/0695-pwm-clk-park-the-line-in-its-sleep-state-at-zero-duty.patch
@@ -1217,53 +1071,6 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/spycat88/os-build/blob/1d4ab5e4884522cb6e9755979778eb30caa12d07/kernel/patches/0772-input-aw86927-support-the-aw8692x-family-and-vendor-waveform-libraries.patch
   upstream: unknown
 
-- `patches/1100-drm-msm-a6xx-fix-a730-hwcg.patch`
-  source: https://git.kernel.org/torvalds/c/01bcc0398f43099acb407a6067481e635c3e1b84
-  upstream: https://git.kernel.org/torvalds/c/01bcc0398f43099acb407a6067481e635c3e1b84
-
-- `patches/1101-drm-msm-a6xx-rename-gbif-cx-config.patch`
-  source: https://git.kernel.org/torvalds/c/352116dbc4fc61ae22eae748da36e46a3f45f65c
-  upstream: https://git.kernel.org/torvalds/c/352116dbc4fc61ae22eae748da36e46a3f45f65c
-
-- `patches/1102-drm-msm-a6xx-add-adreno-722.patch`
-  source: https://git.kernel.org/torvalds/c/a25fd4227f59b9147ae6d23336878c28e5437a4d
-  upstream: https://git.kernel.org/torvalds/c/a25fd4227f59b9147ae6d23336878c28e5437a4d
-
-- `patches/1103-dt-bindings-arm-smmu-eliza-gpu.patch`
-  source: https://git.kernel.org/torvalds/c/925f98235a729a87e632d6366fc749faac0463b4
-  upstream: https://git.kernel.org/torvalds/c/925f98235a729a87e632d6366fc749faac0463b4
-
-- `patches/1104-dt-bindings-display-msm-adreno-722.patch`
-  source: https://git.kernel.org/torvalds/c/0b69e4f4ee325ee0b50396657fd19d4d7b0a6294
-  upstream: https://git.kernel.org/torvalds/c/0b69e4f4ee325ee0b50396657fd19d4d7b0a6294
-
-- `patches/1105-dt-bindings-clock-eliza-gpucc.patch`
-  source: https://git.kernel.org/torvalds/c/26461dcf5de1a3645bf9bdb1558f12ea20df991f
-  upstream: https://git.kernel.org/torvalds/c/26461dcf5de1a3645bf9bdb1558f12ea20df991f
-
-- `patches/1106-clk-qcom-add-eliza-gpucc.patch`
-  source: https://git.kernel.org/torvalds/c/4cfe35f2ef21c4b6281d8b73fdbabaa6a8aa1440
-  upstream: https://git.kernel.org/torvalds/c/4cfe35f2ef21c4b6281d8b73fdbabaa6a8aa1440
-  notes: Makefile context refreshed for Linux 7.2.6, which has no Eliza video clock entry; driver unchanged.
-
-- `patches/1107-arm64-dts-qcom-eliza-gpu-clock.patch`
-  source: https://lore.kernel.org/r/20260806-eliza-mm-cc-v9-v10-10-6ba52dd14343@oss.qualcomm.com
-  upstream: https://lore.kernel.org/r/20260806-eliza-mm-cc-v9-v10-10-6ba52dd14343@oss.qualcomm.com
-  notes: Extracted only the GPUCC header and node from the multimedia clock series; camera/video controllers omitted. GPU clock and power-domain definitions unchanged.
-
-- `patches/1108-arm64-dts-qcom-eliza-gpu-smmu.patch`
-  source: https://git.kernel.org/torvalds/c/0cb81794dea5b236122578bd49e3e6bfdc6adf87
-  upstream: https://git.kernel.org/torvalds/c/0cb81794dea5b236122578bd49e3e6bfdc6adf87
-
-- `patches/1109-arm64-dts-qcom-eliza-gpu.patch`
-  source: https://git.kernel.org/torvalds/c/5cc169156d877a4aa947092dd3c9dbd784d62f93
-  upstream: https://git.kernel.org/torvalds/c/5cc169156d877a4aa947092dd3c9dbd784d62f93
-
-- `patches/1110-arm64-dts-qcom-eliza-gpu-cooling.patch`
-  source: https://git.kernel.org/torvalds/c/c53d30b2814e0f0215cdafe9ccf691eace2949ff
-  upstream: https://git.kernel.org/torvalds/c/c53d30b2814e0f0215cdafe9ccf691eace2949ff
-  notes: Include context refreshed for Linux 7.2.6; GPU thermal trips and cooling maps unchanged.
-
 - `patches/1111-drm-panel-vtdr6130-add-pocket-duo.patch`
   source: Armada implementation from the unit's Android panel properties.
   upstream: No.
@@ -1273,7 +1080,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1114-remoteproc-qcom-add-eliza-wpss.patch`
   source: Armada; existing Linux Milos/SC7280 WPSS support and Qualcomm Kera downstream sources, checked against the Duo Android FDT.
   upstream: No.
-  notes: Reuses the PAS driver with auto_boot=false. Adds the WPSS firmware processor support used by the WCN7750 ath12k backport.
+  notes: Add WPSS alongside the upstream Eliza CDSP and reuse the SC7280 PAS configuration.
 
 - `patches/1115-drm-msm-a6xx-mask-unhandled-rbbm-interrupts.patch`
   source: armada
@@ -1288,102 +1095,102 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1140-wifi-ath12k-move-MSI-state-from-ath12k-pci-to-ath12k-base.patch`
   source: https://github.com/RetroidPocket/linux/commit/be7f234a62cd0a47ce043fa9329faaef509eb030
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support. Move the existing WCN7860 MSI reference as well.
+  notes: Move the WCN7860 MSI reference with the shared interrupt state.
 
 - `patches/1141-wifi-ath12k-share-the-register-window-geometry-with-the-core.patch`
   source: https://github.com/RetroidPocket/linux/commit/d1ef16ccc3d1c67d590986e51f15d3cbb5797942
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1142-wifi-ath12k-let-the-MSI-CE-DP-IRQ-setup-serve-platform-devices.patch`
   source: https://github.com/RetroidPocket/linux/commit/f2c4631acf1e6a497cee3610d1bcddbe13d1a75c
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Adapts shared MSI setup to the Linux 7.4 PCI interrupt headers and split IRQ cleanup helpers.
 
 - `patches/1143-wifi-ath12k-allow-receive-only-services-in-map-service-to-pipe.patch`
   source: https://github.com/RetroidPocket/linux/commit/7dae8198ef2133b30fadc1f2ac312031dab3d2ee
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1144-wifi-ath12k-keep-the-CE-interrupt-mask-balanced-across-restarts.patch`
   source: https://github.com/RetroidPocket/linux/commit/ca800f8cd0e2b19ffca0df6a5fdbeea312ddb479
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1145-wifi-ath12k-add-an-optional-cfg-static-window-hif-op.patch`
   source: https://github.com/RetroidPocket/linux/commit/bdbf8cc0bb5a31a32251f9cdc8718fba2c500373
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Adds the static window hook to the Linux 7.4 HIF operations table after removal of the panic handler.
 
 - `patches/1146-wifi-ath12k-take-the-shadow-register-base-from-hw-params.patch`
   source: https://github.com/RetroidPocket/linux/commit/7d9b6f2688952f71b4125cdb2974054330823609
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Keeps the PCIe shadow register base on WCN7850, WCN7860 and QCC2072 in the Linux 7.4 hardware table.
 
 - `patches/1147-wifi-ath12k-support-targets-with-fixed-firmware-memory.patch`
   source: https://github.com/RetroidPocket/linux/commit/444bb9b352908ce84ab7425a1e747772bc7ec6da
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Adapts the fixed firmware memory path to the Linux 7.4 hardware flags and QMI host capability diagnostics.
 
 - `patches/1148-wifi-ath12k-cap-the-shadow-register-configuration-at-38-entries.patch`
   source: https://github.com/RetroidPocket/linux/commit/364880382bfaa6ed1c96522dd9070dfd8ebc6d94
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1149-wifi-ath12k-add-the-QMI-device-info-request.patch`
   source: https://github.com/RetroidPocket/linux/commit/c8d5b4abbc9af8fa3e1d4fc8fd530bb3f6353677
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Places the device information request beside the remaining Linux 7.4 QMI capability request definitions.
 
 - `patches/1150-wifi-ath12k-send-ddr-range-and-gpio-info-in-host-cap.patch`
   source: https://github.com/RetroidPocket/linux/commit/814e706988b98ca39714133980021b39ae3f7403
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support. Use the 7.2 host-capability layout without dynamic_mem.
+  notes: Preserves Linux 7.4 dynamic memory support alongside the WCN7750 DDR ranges and GPIO table in the QMI host capability request.
 
 - `patches/1151-wifi-ath12k-support-cold-boot-calibration.patch`
   source: https://github.com/RetroidPocket/linux/commit/2f10dd06904a0af0897bdaa00dcb2e17cffe6b0d
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support. Use 7.2 QMI constants and reuse Armada 0040 for QDSS download.
+  notes: Adds cold boot calibration mode 7 to the Linux 7.4 QMI firmware mode enum and reuses the QDSS download.
 
 - `patches/1152-wifi-ath12k-track-the-firmware-generation-across-recovery.patch`
   source: https://github.com/RetroidPocket/linux/commit/f23d44355701c909ab63a3253644af114eb0427c
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1153-wifi-ath12k-add-ath12k-core-firmware-crashed.patch`
   source: https://github.com/RetroidPocket/linux/commit/ef330ed2a7cdbd5ae20ee89ec26f62dda1623822
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1154-wifi-ath12k-stop-touching-srngs-after-the-HAL-is-torn-down.patch`
   source: https://github.com/RetroidPocket/linux/commit/5c301a42fc1d833eca66ed8dc5d58a650b3bd66c
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1155-wifi-ath12k-tolerate-a-missing-hwmon-device-on-thermal-cleanup.patch`
   source: https://github.com/RetroidPocket/linux/commit/ecda60ed15f6d05dc2648bf28eb50e0bef800f73
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1156-wifi-ath12k-guard-the-link-peer-table-against-concurrent-teardown.patch`
   source: https://github.com/RetroidPocket/linux/commit/1877d7230554c26f9558b215d0349253df378f5e
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1157-wifi-ath12k-add-the-WCN7750-copy-engine-configuration.patch`
   source: https://github.com/RetroidPocket/linux/commit/c560f20177338be2a376b24e927574e1e0e207f2
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support.
+  notes: Retain Armada WCN7860 and QDSS support.
 
 - `patches/1158-wifi-ath12k-add-WCN7750-hw1-0.patch`
   source: https://github.com/RetroidPocket/linux/commit/a432a615be0498793cde6a7524a2746e547c87e6
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support. Omit supports_cong_ctrl_max_msdus, absent in 7.2.
+  notes: Sets supports_cong_ctrl_max_msdus to false for WCN7750, matching QCC2072 on Linux 7.4.
 
 - `patches/1159-wifi-ath12k-ahb-add-the-WCN7750-hybrid-bus-transport.patch`
   source: https://github.com/RetroidPocket/linux/commit/69b93ff4671eb07c1e81015ed3a0ccc106486a02
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Backport to Armada Linux 7.2.6; retain existing WCN7860 and QDSS support. Keep the 7.2 IPQ probe and UserPD paths; add only the WCN7750 branch.
+  notes: Registers WCN7750 through the Linux 7.4 AHB descriptor table and separates its IRQ cleanup from IPQ UserPD teardown.
 
 - `patches/1160-wifi-ath12k-unwind-WCN7750-probe-failures.patch`
   source: Armada; review of the RetroidPocket hybrid-bus transport.
@@ -1398,12 +1205,12 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1162-scsi-ufs-ufs-qcom-add-Eliza-match-data.patch`
   source: https://github.com/RetroidPocket/linux/commit/1213eb175774de1f4ba6577a4329bba58729840d
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Reuses SM8550 match data for Eliza's lack of PHY retention and legacy-doorbell capability quirk. Refreshed context for Armada's SM8750 entry; driver change otherwise unchanged.
+  notes: Use SM8550 UFS match data for Eliza alongside the SM8750 entry.
 
 - `patches/1163-dt-bindings-ufs-allow-Eliza-legacy-doorbell-mode.patch`
   source: Armada; RetroidPocket Duo UFS configuration.
   upstream: No.
-  notes: Allows the Eliza board to omit MCQ resources while preserving Nord's requirement.
+  notes: Allow legacy doorbell mode on Eliza while keeping the MCQ requirement on Glymur, Maili and Nord.
 
 - `patches/1164-arm64-dts-qcom-eliza-add-i2c6.patch`
   source: https://github.com/RetroidPocket/linux/commit/aaa9c19f21f7c651f4a5dd270170f5862b6cabc0
@@ -1412,7 +1219,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1166-Bluetooth-qca-add-WCN7750-support.patch`
   source: https://github.com/RetroidPocket/linux/commit/762bc03f0c4863bad8b935e844cc570517314784
   upstream: RetroidPocket downstream tree, not confirmed merged in mainline.
-  notes: Context refreshed for Armada's WCN7860 support, which is retained. Uses ORN firmware from the existing atheros-firmware package.
+  notes: Add WCN7750 beside WCN7860 with the Linux 7.4 managed QCA power allocation.
 
 - `patches/1167-drm-msm-dpu-enable-eliza-inline-rotation.patch`
   source: armada
@@ -1429,47 +1236,24 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   upstream: local
   notes: Maps the Eliza DPU LUTDMA registers. Needs `0069`.
 
-- `patches/1170-arm64-dts-qcom-eliza-add-adsp-gpr.patch`
-  source: https://github.com/RetroidPocket/linux/commit/23da74833df803c5e8bea71feb878173764ef121
-  upstream: https://lore.kernel.org/r/20260724-dts-qcom-eliza-add-gpr-v3-1-2595beb0cdec@oss.qualcomm.com
-  notes: Context refreshed for Armada's Eliza DTS.
-
-- `patches/1171-arm64-dts-qcom-eliza-add-lpass.patch`
-  source: https://github.com/RetroidPocket/linux/commit/b9f1f97846bcb1989bb52b6cbd1205ecc22c8e43
-  upstream: https://lore.kernel.org/r/20260731084032.3106477-2-ravi.hothi@oss.qualcomm.com
-  notes: Context refreshed for Armada's Eliza DTS.
-
-- `patches/1172-pinctrl-qcom-add-eliza-lpass-lpi.patch`
-  source: https://github.com/RetroidPocket/linux/commit/82c3edf8701154e2768973ebd4c0d2f3bd29621e
-  upstream: https://patch.msgid.link/20260715132150.1322663-3-ravi.hothi@oss.qualcomm.com
-
-- `patches/1173-ASoC-qcom-q6apm-add-mi2s-clocks.patch`
-  source: https://github.com/RetroidPocket/linux/commit/cc8495c1d45ab113a638b5df6c2e0bfa150a7376
-  upstream: https://patch.msgid.link/20260724182446.1484894-3-mohammad.rafi.shaik@oss.qualcomm.com
-  notes: Retains Armada's graph suspend/restore state and prepare-time RX start.
-
 - `patches/1174-ASoC-qcom-enable-quaternary-jack.patch`
   source: https://github.com/RetroidPocket/linux/commit/19e15b7d6f340dd636e54eb5b39a2991453d8ad5
   upstream: unknown
-  notes: Context refreshed; Armada lacks the newer LPI_MI2S_RX_0 case.
+  notes: Keep both quaternary MI2S jack cases alongside Linux 7.4's LPI MI2S case.
 
 - `patches/1175-ASoC-qcom-configure-eliza-mi2s-clocks.patch`
   source: https://github.com/RetroidPocket/linux/commit/592a27a5a0376a80db2271c6e97c4f7643b279d8
   upstream: unknown
-  notes: Adapts the reference hw_params clock/codec setup to Armada's existing machine driver, scoped to Eliza. Configures both speaker codecs; retains the existing 48 kHz stereo S16_LE backend format.
+  notes: Use Linux 7.4's MI2S clock setup for Eliza and program both speaker codecs.
 
 - `patches/1176-ASoC-es8326-enable-codec-supplies.patch`
   source: https://github.com/RetroidPocket/linux/commit/f8dfc9104b7c24de07fd839c1cc6468640f2e2a1
   upstream: unknown
-  notes: Uses managed bulk regulator enable, propagating probe deferral and unwinding on probe failure/unbind.
+  notes: Enable the ES8326 supplies after Linux 7.4's managed codec allocation.
 
 - `patches/1177-dt-bindings-describe-eliza-audio-resources.patch`
   source: armada
   upstream: local
-
-- `patches/1178-ASoC-qcom-q6prm-add-missing-mclk-ids.patch`
-  source: https://github.com/RetroidPocket/linux/commit/a2fdf929fbb491f3bf4d3cadb5a7cc7c90182c0f
-  upstream: https://patch.msgid.link/20260731162626.1588561-3-srinivas.kandagatla@oss.qualcomm.com
 
 - `patches/1179-ASoC-qcom-fix-duo-speaker-slot-width.patch`
   source: armada; register definitions from https://github.com/awinic-driver/aw883xx/blob/main/aw883xx_pid_2066_reg.h
@@ -1486,15 +1270,12 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1181-cpufreq-dt-platdev-blocklist-eliza.patch`
   source: Armada
   upstream: local
+  notes: Refresh the blocklist context for the Linux 7.4 Milos entry.
 
 - `patches/1182-arm64-dts-qcom-eliza-add-cpu-l3-scaling.patch`
   source: Armada
   upstream: local
-
-- `patches/1185-arm64-dts-qcom-eliza-add-cpu-and-llcc-bwmon.patch`
-  source: armada
-  upstream: local
-  notes: Adds CPU-to-LLCC (0x240b7400, SPI 581) and LLCC-to-DDR (0x24091000, SPI 81) icc-bwmon nodes and OPP tables for SM7750 so DDR and LLCC scale dynamically under CPU and FEX memory traffic.
+  notes: Preserve the upstream CPU cooling cells when adding Eliza L3 votes.
 
 - `patches/1183-wifi-ath12k-associate-WCN7750-as-HE-on-6-GHz.patch`
   source: armada
@@ -1530,7 +1311,7 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
 - `patches/1305-drm-panel-vtdr6130-allow-calibrating-the-odin3portal-frame-length.patch`
   source: https://github.com/ROCKNIX/distribution/blob/abfdcfb57ff42180a50fca60a2a150641608d57e/projects/ROCKNIX/devices/SM8550/patches/linux/0508-ROCKNIX-rp6-panel-frame-length-calibration.patch
   upstream: local
-  notes: Armada reimplements the RP6 interface for the Odin 3 Portal, whose init sequence reaches B1 through offset writes.
+  notes: Keep the Odin 3 Portal frame length controls with the Linux 7.4 DRM orientation helper.
 
 - `patches/1308-drm-panel-vtdr6130-add-odin2portal.patch`
   source: https://github.com/Eterst/armada/blob/4cb4a03b19f630e4f39ca666f153a1d0aeb0760b/packages/kernel/patches/1308-drm-panel-vtdr6130-add-odin2portal.patch

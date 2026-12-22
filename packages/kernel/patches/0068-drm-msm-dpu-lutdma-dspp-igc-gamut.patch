@@ -28,8 +28,7 @@ are dropped on runtime resume, when the power domain has reset the status.
 Verified on the AYN Odin 2 Portal (SM8550, engine v2) and Odin 3 (SM8750,
 engine v3): transfers complete, the IGC and gamut registers read back
 what the DMA wrote, and gamescope's shaper and 3D LUT scan out directly
-with no DPU errors. SM8750's GC v2 is also a LUT bus block and is not
-wired up.
+with no DPU errors.
 
 ---
 diff -ruN a/drivers/gpu/drm/msm/disp/dpu1/catalog/dpu_10_0_sm8650.h b/drivers/gpu/drm/msm/disp/dpu1/catalog/dpu_10_0_sm8650.h
@@ -392,7 +391,7 @@ diff -ruN a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c b/drivers/gpu/drm/msm/disp/
  		if (dpu_use_virtual_planes)
  			rc = dpu_crtc_reassign_planes(crtc, crtc_state);
 @@ -1854,6 +2015,8 @@
- 	.reset = dpu_crtc_reset,
+ 	.atomic_create_state = dpu_crtc_create_state,
  	.atomic_duplicate_state = dpu_crtc_duplicate_state,
  	.atomic_destroy_state = dpu_crtc_destroy_state,
 +	.atomic_set_property = dpu_crtc_atomic_set_property,
@@ -460,7 +459,7 @@ diff -ruN a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.h b/drivers/gpu/drm/msm/disp/
 diff -ruN a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.c
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.c
-@@ -451,9 +451,37 @@
+@@ -463,11 +463,38 @@
  		.len = 0x40, .version = 0x10008},
  };
  
@@ -487,10 +486,11 @@ diff -ruN a/drivers/gpu/drm/msm/disp/dpu1/dpu_hw_catalog.c b/drivers/gpu/drm/msm
 +	.version = 0x30000,
 +};
 +
-+/* GC v2 on this DSPP is a LUT bus block too and is not wired up yet */
  static const struct dpu_dspp_sub_blks sm8750_dspp_sblk = {
  	.pcc = {.name = "pcc", .base = 0x1700,
  		.len = 0x90, .version = 0x60000},
+ 	.gc = {.name = "gc", .base = 0x17c0,
+ 		.len = 0x40, .version = 0x10008},
 +	.igc = {.name = "igc", .base = 0x1260,
 +		.len = 0x1c, .version = 0x50000},
 +	.gamut = {.name = "gamut", .base = 0x1000,

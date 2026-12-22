@@ -70,4 +70,4 @@ diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
 +			swrm_wait_for_clock_stop(ctrl);
  	}
  
- 	clk_disable_unprepare(ctrl->hclk);
+ 	disable_irq(ctrl->irq);

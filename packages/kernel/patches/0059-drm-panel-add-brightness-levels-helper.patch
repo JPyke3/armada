@@ -18,15 +18,15 @@ similar).
 ---
 --- a/drivers/gpu/drm/drm_panel.c	2026-08-29 12:49:41.583103993 -0400
 +++ b/drivers/gpu/drm/drm_panel.c	2026-08-29 22:05:57.699759622 -0400
-@@ -23,6 +23,7 @@
- 
+@@ -8,6 +8,7 @@
  #include <linux/backlight.h>
+ #include <linux/debugfs.h>
  #include <linux/err.h>
 +#include <linux/math64.h>
  #include <linux/export.h>
  #include <linux/module.h>
  #include <linux/of.h>
-@@ -715,6 +716,111 @@
+@@ -1277,6 +1278,111 @@
  }
  EXPORT_SYMBOL(devm_drm_panel_add_follower);
  
@@ -140,7 +140,7 @@ similar).
   * drm_panel_of_backlight - use backlight device node for backlight
 --- a/include/drm/drm_panel.h	2026-08-29 12:49:41.583935752 -0400
 +++ b/include/drm/drm_panel.h	2026-08-29 15:40:00.100935350 -0400
-@@ -379,6 +379,18 @@
+@@ -392,6 +392,18 @@
  }
  #endif
  

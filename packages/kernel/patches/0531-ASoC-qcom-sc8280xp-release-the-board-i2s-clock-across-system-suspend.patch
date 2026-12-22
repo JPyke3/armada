@@ -22,8 +22,8 @@ or closed between the two only updates the count.
  	struct clk *i2s_clk;
  	int mi2s_clk_count;
 +	bool mi2s_clk_suspended;
+ 	const struct qcom_snd_soc_common *priv;
  	bool jack_setup;
- 	bool wsa2_only;
  };
 @@ -91,7 +92,7 @@
  	switch (cpu_dai->id) {
@@ -44,8 +44,8 @@ or closed between the two only updates the count.
  		break;
  	default:
 @@ -234,6 +235,36 @@
- 	}
- }
+ static const struct qcom_snd_soc_common monza_priv_data;
+ static const struct qcom_snd_soc_common qcs8275_priv_data;
  
 +/* A PCM open at suspend keeps this q6prm clock, which holds LPASS and CX up */
 +static int sc8280xp_snd_suspend_post(struct snd_soc_card *card)

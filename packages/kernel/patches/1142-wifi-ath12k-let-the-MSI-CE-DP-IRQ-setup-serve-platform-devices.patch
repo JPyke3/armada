@@ -18,24 +18,24 @@ Source: https://github.com/RetroidPocket/linux/commit/f2c4631acf1e6a497cee3610d1
 diff --git a/drivers/net/wireless/ath/ath12k/pci.c b/drivers/net/wireless/ath/ath12k/pci.c
 --- a/drivers/net/wireless/ath/ath12k/pci.c
 +++ b/drivers/net/wireless/ath/ath12k/pci.c
-@@ -7,6 +7,7 @@
- #include <linux/module.h>
+@@ -8,6 +8,7 @@
+ #include <linux/interrupt.h>
  #include <linux/msi.h>
  #include <linux/pci.h>
 +#include <linux/platform_device.h>
  #include <linux/time.h>
  #include <linux/vmalloc.h>
  
-@@ -326,7 +327,7 @@
+@@ -341,7 +342,7 @@
  	}
  }
  
 -static void ath12k_pci_free_irq(struct ath12k_base *ab)
 +void ath12k_pci_free_irq(struct ath12k_base *ab)
  {
- 	int i, irq_idx;
- 
-@@ -619,7 +620,7 @@
+ 	ath12k_pci_free_ce_irq(ab, ab->hw_params->ce_count);
+ 	ath12k_pci_free_ext_irq(ab, ATH12K_EXT_IRQ_GRP_NUM_MAX);
+@@ -635,7 +636,7 @@
  	return irq_set_affinity_and_hint(ab_pci->pdev->irq, m);
  }
  
@@ -44,7 +44,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/pci.c b/drivers/net/wireless/ath/at
  {
  	struct ath12k_ce_pipe *ce_pipe;
  	u32 msi_data_start;
-@@ -995,9 +996,11 @@
+@@ -1015,9 +1016,11 @@
  
  int ath12k_pci_get_msi_irq(struct device *dev, unsigned int vector)
  {

@@ -251,7 +251,7 @@ under a mutex that keeps backlight DCS out of its page switch.
 +	pinfo->frame_len_60 = pinfo->desc->frame_len_60;
  	mipi_dsi_set_drvdata(dsi, pinfo);
  
- 	ret = of_drm_get_panel_orientation(dev->of_node, &pinfo->orientation);
+ 	ret = drm_of_get_panel_orientation(dev->of_node, &pinfo->orientation);
 @@ -848,6 +981,7 @@
  	.driver = {
  		.name = "panel-visionox-vtdr6130-cog",

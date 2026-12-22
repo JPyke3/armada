@@ -17,7 +17,7 @@ Source: https://github.com/RetroidPocket/linux/commit/c8d5b4abbc9af8fa3e1d4fc8fd
 diff --git a/drivers/net/wireless/ath/ath12k/core.h b/drivers/net/wireless/ath/ath12k/core.h
 --- a/drivers/net/wireless/ath/ath12k/core.h
 +++ b/drivers/net/wireless/ath/ath12k/core.h
-@@ -1054,6 +1054,12 @@
+@@ -1037,6 +1037,12 @@
  	/* UMAC/CE window bases */
  	const struct ath12k_pci_reg_base *reg_base;
  
@@ -41,7 +41,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
  #include <linux/of.h>
  #include <linux/firmware.h>
  #include <linux/of_address.h>
-@@ -1058,6 +1059,68 @@
+@@ -1094,6 +1095,68 @@
  };
  
  static const struct qmi_elem_info qmi_wlanfw_cap_req_msg_v01_ei[] = {
@@ -110,7 +110,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
  	{
  		.data_type	= QMI_EOTI,
  		.array_type	= NO_ARRAY,
-@@ -2939,6 +3002,101 @@
+@@ -3038,6 +3101,101 @@
  	return ret;
  }
  
@@ -212,7 +212,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
  /* clang stack usage explodes if this is inlined */
  static noinline_for_stack
  int ath12k_qmi_request_target_cap(struct ath12k_base *ab)
-@@ -3955,6 +4113,13 @@
+@@ -4058,6 +4216,13 @@
  	ret = ath12k_qmi_request_target_cap(ab);
  	if (ret < 0) {
  		ath12k_warn(ab, "qmi failed to req target capabilities:%d\n", ret);
@@ -229,9 +229,9 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
 diff --git a/drivers/net/wireless/ath/ath12k/qmi.h b/drivers/net/wireless/ath/ath12k/qmi.h
 --- a/drivers/net/wireless/ath/ath12k/qmi.h
 +++ b/drivers/net/wireless/ath/ath12k/qmi.h
-@@ -389,6 +389,23 @@
+@@ -381,6 +381,23 @@
+ #define QMI_WLANFW_CAP_REQ_MSG_V01_MAX_LEN	0
  #define QMI_WLANFW_CAP_REQ_V01			0x0024
- #define QMI_WLANFW_CAP_RESP_V01			0x0024
  
 +/* The target reports its register BAR once the Q6 is up. */
 +#define QMI_WLANFW_DEVICE_INFO_REQ_V01			0x004C

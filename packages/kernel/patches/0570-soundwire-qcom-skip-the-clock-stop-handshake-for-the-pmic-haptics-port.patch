@@ -38,7 +38,7 @@ diff --git a/drivers/soundwire/bus.c b/drivers/soundwire/bus.c
 +		    !(slave->prop.quirks & SDW_SLAVE_QUIRKS_NO_CLK_STOP_PREP)) {
  			simple_clk_stop = false;
  
- 			ret = sdw_slave_clk_stop_prepare(slave,
+ 			ret = sdw_slave_clk_stop_prepare(slave, true);
 @@ -1209,7 +1210,8 @@
  			dev_warn(&slave->dev, "clock stop pre-deprepare cb failed:%d\n", ret);
  
@@ -48,7 +48,7 @@ diff --git a/drivers/soundwire/bus.c b/drivers/soundwire/bus.c
 +		    !(slave->prop.quirks & SDW_SLAVE_QUIRKS_NO_CLK_STOP_PREP)) {
  			simple_clk_stop = false;
  
- 			ret = sdw_slave_clk_stop_prepare(slave, SDW_CLK_STOP_MODE0,
+ 			ret = sdw_slave_clk_stop_prepare(slave, false);
 diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
 --- a/drivers/soundwire/qcom.c
 +++ b/drivers/soundwire/qcom.c

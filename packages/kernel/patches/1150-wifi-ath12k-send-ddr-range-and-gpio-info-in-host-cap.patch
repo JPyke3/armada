@@ -24,7 +24,7 @@ Source: https://github.com/RetroidPocket/linux/commit/814e706988b98ca39714133980
 diff --git a/drivers/net/wireless/ath/ath12k/core.h b/drivers/net/wireless/ath/ath12k/core.h
 --- a/drivers/net/wireless/ath/ath12k/core.h
 +++ b/drivers/net/wireless/ath/ath12k/core.h
-@@ -1060,6 +1060,12 @@
+@@ -1043,6 +1043,12 @@
  	/* keeps ab->mem stable across recovery */
  	u64 hybrid_bar_pa;
  
@@ -114,8 +114,8 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
 +					   gpio_info),
  	},
  	{
- 		.data_type	= QMI_EOTI,
-@@ -2392,6 +2446,21 @@
+ 		.data_type	= QMI_OPT_FLAG,
+@@ -2434,6 +2488,21 @@
  	req.cal_done_valid = 1;
  	req.cal_done = ab->qmi.cal_done;
  
@@ -137,7 +137,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
  	if (ab->hw_params->qmi_cnss_feature_bitmap) {
  		req.feature_list_valid = 1;
  		req.feature_list = ab->hw_params->qmi_cnss_feature_bitmap;
-@@ -2418,6 +2487,20 @@
+@@ -2460,6 +2529,20 @@
  	ret = ath12k_host_cap_parse_mlo(ab, &req);
  	if (ret < 0)
  		goto out;
@@ -156,28 +156,26 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
 +		}
 +	}
  
- 	ret = qmi_txn_init(&ab->qmi.handle, &txn,
- 			   qmi_wlanfw_host_cap_resp_msg_v01_ei, &resp);
+ 	if (ab->qmi.dynamic_ddr_support) {
+ 		req.dynamic_mem_support_valid = 1;
 diff --git a/drivers/net/wireless/ath/ath12k/qmi.h b/drivers/net/wireless/ath/ath12k/qmi.h
 --- a/drivers/net/wireless/ath/ath12k/qmi.h
 +++ b/drivers/net/wireless/ath/ath12k/qmi.h
-@@ -158,10 +158,11 @@
- 	struct dev_mem_info dev_mem[ATH12K_QMI_WLFW_MAX_DEV_MEM_NUM_V01];
+@@ -159,8 +159,9 @@
+ 	u8 dynamic_ddr_support;
  };
  
--#define QMI_WLANFW_HOST_CAP_REQ_MSG_V01_MAX_LEN		261
-+#define QMI_WLANFW_HOST_CAP_REQ_MSG_V01_MAX_LEN		403
+-#define QMI_WLANFW_HOST_CAP_REQ_MSG_V01_MAX_LEN		265
++#define QMI_WLANFW_HOST_CAP_REQ_MSG_V01_MAX_LEN		407
  #define QMI_WLANFW_HOST_CAP_REQ_V01			0x0034
- #define QMI_WLANFW_HOST_CAP_RESP_MSG_V01_MAX_LEN	7
- #define QMI_WLFW_HOST_CAP_RESP_V01			0x0034
 +#define QMI_WLFW_MAX_NUM_GPIO_INFO_V01			20
  #define QMI_WLFW_MAX_NUM_GPIO_V01			32
  #define QMI_WLANFW_MAX_PLATFORM_NAME_LEN_V01		64
  #define QMI_WLANFW_MAX_HOST_DDR_RANGE_SIZE_V01		3
 @@ -259,6 +260,9 @@
- 	u8 feature_list_valid;
  	u64 feature_list;
- 
+ 	u8 dynamic_mem_support_valid;
+ 	u8 dynamic_mem_support;
 +	u8 gpio_info_valid;
 +	u32 gpio_info_len;
 +	u32 gpio_info[QMI_WLFW_MAX_NUM_GPIO_INFO_V01];

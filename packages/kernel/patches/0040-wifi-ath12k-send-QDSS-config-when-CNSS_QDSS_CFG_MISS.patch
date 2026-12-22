@@ -22,7 +22,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/hw.h b/drivers/net/wireless/ath/ath
 index a9888e0521a1..42999c1c8d84 100644
 --- a/drivers/net/wireless/ath/ath12k/hw.h
 +++ b/drivers/net/wireless/ath/ath12k/hw.h
-@@ -78,6 +78,7 @@
+@@ -96,6 +96,7 @@
  #define ATH12K_DEFAULT_CAL_FILE		"caldata.bin"
  #define ATH12K_AMSS_FILE		"amss.bin"
  #define ATH12K_M3_FILE			"m3.bin"
@@ -34,7 +34,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
 index c11b84b56f8f..1a7263e71aa6 100644
 --- a/drivers/net/wireless/ath/ath12k/qmi.c
 +++ b/drivers/net/wireless/ath/ath12k/qmi.c
-@@ -1582,6 +1582,113 @@ static const struct qmi_elem_info qmi_wlanfw_bdf_download_resp_msg_v01_ei[] = {
+@@ -1619,6 +1619,113 @@ static const struct qmi_elem_info qmi_wlanfw_bdf_download_resp_msg_v01_ei[] = {
  	},
  };
  
@@ -148,7 +148,7 @@ index c11b84b56f8f..1a7263e71aa6 100644
  static const struct qmi_elem_info qmi_wlanfw_m3_info_req_msg_v01_ei[] = {
  	{
  		.data_type	= QMI_UNSIGNED_8_BYTE,
-@@ -3403,6 +3510,94 @@ int ath12k_qmi_wlanfw_aux_uc_info_send(struct ath12k_base *ab)
+@@ -3482,6 +3589,94 @@ int ath12k_qmi_wlanfw_aux_uc_info_send(struct ath12k_base *ab)
  	return ret;
  }
  
@@ -241,9 +241,9 @@ index c11b84b56f8f..1a7263e71aa6 100644
 +}
 +
  static int ath12k_qmi_wlanfw_mode_send(struct ath12k_base *ab,
- 				       u32 mode)
+ 				       enum ath12k_qmi_firmware_mode mode)
  {
-@@ -3808,6 +4003,14 @@ int ath12k_qmi_event_load_bdf(struct ath12k_qmi *qmi)
+@@ -3887,6 +4082,14 @@ int ath12k_qmi_event_load_bdf(struct ath12k_qmi *qmi)
  		}
  	}
  
@@ -262,7 +262,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.h b/drivers/net/wireless/ath/at
 index b5a4a01391cb..dee0b8f4e719 100644
 --- a/drivers/net/wireless/ath/ath12k/qmi.h
 +++ b/drivers/net/wireless/ath/ath12k/qmi.h
-@@ -529,6 +529,27 @@ struct qmi_wlanfw_bdf_download_resp_msg_v01 {
+@@ -518,6 +518,27 @@ struct qmi_wlanfw_bdf_download_resp_msg_v01 {
  	struct qmi_response_type_v01 resp;
  };
  
@@ -288,8 +288,8 @@ index b5a4a01391cb..dee0b8f4e719 100644
 +};
 +
  #define QMI_WLANFW_M3_INFO_REQ_MSG_V01_MAX_MSG_LEN	18
- #define QMI_WLANFW_M3_INFO_RESP_MSG_V01_MAX_MSG_LEN	7
- #define QMI_WLANFW_M3_INFO_RESP_V01		0x003C
+ #define QMI_WLANFW_M3_INFO_REQ_V01		0x003C
+ 
 -- 
 2.43.0
 

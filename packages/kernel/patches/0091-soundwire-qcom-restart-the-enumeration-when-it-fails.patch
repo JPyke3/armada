@@ -43,7 +43,7 @@ diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
 +#define SWRM_ENUMERATOR_MAX_RESTARTS				5
  #define QCOM_SWRM_MAX_RD_LEN					0x1
  #define DEFAULT_CLK_FREQ					9600000
- #define SWRM_MAX_DAIS						0xF
+ #define SWR_INVALID_PARAM					0xFF
 @@ -224,6 +227,7 @@
  	int (*reg_read)(struct qcom_swrm_ctrl *ctrl, int reg, u32 *val);
  	int (*reg_write)(struct qcom_swrm_ctrl *ctrl, int reg, int val);
@@ -113,8 +113,8 @@ diff --git a/drivers/soundwire/qcom.c b/drivers/soundwire/qcom.c
  
 +	ctrl->enum_restarts = 0;
  	clk_prepare_enable(ctrl->hclk);
+ 	enable_irq(ctrl->irq);
  
- 	if (ctrl->clock_stop_not_supported) {
 @@ -1828,7 +1874,8 @@
  		ctrl->reg_write(ctrl, ctrl->reg_layout[SWRM_REG_INTERRUPT_CLEAR],
  			SWRM_INTERRUPT_STATUS_MASTER_CLASH_DET);

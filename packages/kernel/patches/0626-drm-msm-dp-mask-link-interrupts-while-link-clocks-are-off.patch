@@ -34,10 +34,10 @@ diff --git a/drivers/gpu/drm/msm/dp/dp_ctrl.c b/drivers/gpu/drm/msm/dp/dp_ctrl.c
 index 9024abd..dbba5ae 100644
 --- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
 +++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
-@@ -140,6 +140,11 @@ struct msm_dp_ctrl_private {
+@@ -142,6 +142,11 @@ struct msm_dp_ctrl_private {
  	bool core_clks_on;
  	bool link_clks_on;
- 	bool stream_clks_on;
+ 	bool stream_clks_on[DP_STREAM_MAX];
 +
 +	/* serializes REG_DP_INTR_STATUS2 updates against the ISR */
 +	spinlock_t intr2_lock;

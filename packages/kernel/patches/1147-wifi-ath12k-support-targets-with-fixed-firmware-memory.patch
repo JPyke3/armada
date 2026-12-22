@@ -20,9 +20,9 @@ Source: https://github.com/RetroidPocket/linux/commit/444bb9b352908ce84ab7425a1e
 diff --git a/drivers/net/wireless/ath/ath12k/hw.h b/drivers/net/wireless/ath/ath12k/hw.h
 --- a/drivers/net/wireless/ath/ath12k/hw.h
 +++ b/drivers/net/wireless/ath/ath12k/hw.h
-@@ -198,6 +198,9 @@
- 	bool supports_aspm:1;
+@@ -199,6 +199,9 @@
  	bool current_cc_support:1;
+ 	bool supports_cong_ctrl_max_msdus:1;
  
 +	/* fixed MSA region: no request_mem/fw_mem_ready, host_cap -> BDF directly */
 +	bool fixed_fw_mem:1;
@@ -33,7 +33,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/hw.h b/drivers/net/wireless/ath/ath
 diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/ath12k/qmi.c
 --- a/drivers/net/wireless/ath/ath12k/qmi.c
 +++ b/drivers/net/wireless/ath/ath12k/qmi.c
-@@ -2466,10 +2466,17 @@
+@@ -2517,10 +2517,17 @@
  	req->client_id = QMI_WLANFW_CLIENT_ID;
  	req->fw_ready_enable_valid = 1;
  	req->fw_ready_enable = 1;
@@ -55,7 +55,7 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
  	req->cal_done_enable_valid = 1;
  	req->cal_done_enable = 1;
  	req->fw_init_done_enable_valid = 1;
-@@ -3888,7 +3895,11 @@
+@@ -3991,7 +3998,11 @@
  	struct ath12k_hw_group *ag = ab->ag;
  	int ret;
  
@@ -68,8 +68,8 @@ diff --git a/drivers/net/wireless/ath/ath12k/qmi.c b/drivers/net/wireless/ath/at
  
  	ret = ath12k_qmi_fw_ind_register_send(ab);
  	if (ret < 0) {
-@@ -4136,6 +4147,15 @@
- 		ath12k_warn(ab, "failed to send qmi host cap for device id %d: %d\n",
+@@ -4239,6 +4250,15 @@
+ 		ath12k_warn(ab, "failed to send qmi host cap for device id %u: %d\n",
  			    ab->device_id, ret);
  		return ret;
 +	}

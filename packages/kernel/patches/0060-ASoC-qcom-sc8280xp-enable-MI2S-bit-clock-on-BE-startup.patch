@@ -12,8 +12,8 @@ adding the ROCKNIX refcount and coverage for every MI2S backend.
  	struct snd_soc_jack dp_jack[8];
  	struct clk *i2s_clk;
 +	int mi2s_clk_count;
+ 	const struct qcom_snd_soc_common *priv;
  	bool jack_setup;
- 	bool wsa2_only;
  };
  
 @@ -77,10 +78,22 @@

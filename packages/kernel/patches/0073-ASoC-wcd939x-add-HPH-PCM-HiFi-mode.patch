@@ -476,50 +476,61 @@ Also set AUTO_DISABLE_DSD in E_CFG0 (stock runs 0x07).
  static int wcd939x_ldoh_get(struct snd_kcontrol *kcontrol,
  			    struct snd_ctl_elem_value *ucontrol)
  {
-@@ -1792,7 +2038,17 @@
+@@ -1789,6 +2035,22 @@
+ static const struct snd_kcontrol_new rx_rdac3_mux =
+ 	SOC_DAPM_ENUM("RDAC3_MUX Mux", rdac3_enum);
+ 
++static unsigned int wcd939x_swr_channel_id(const struct wcd939x_sdw_priv *wcd,
++					   unsigned int id)
++{
++	if (wcd->is_tx || !wcd->wcd939x->hph_pcm_enabled)
++		return id;
++
++	switch (id) {
++	case WCD939X_HPH_L:
++		return WCD939X_HIFI_PCM_L;
++	case WCD939X_HPH_R:
++		return WCD939X_HIFI_PCM_R;
++	default:
++		return id;
++	}
++}
++
+ static int wcd939x_get_swr_port(struct snd_kcontrol *kcontrol,
+ 				struct snd_ctl_elem_value *ucontrol)
+ {
+@@ -1796,8 +2058,9 @@
  	struct snd_soc_component *comp = snd_kcontrol_chip(kcontrol);
  	struct wcd939x_priv *wcd939x = snd_soc_component_get_drvdata(comp);
  	struct wcd939x_sdw_priv *wcd = wcd939x->sdw_priv[mixer->shift];
 -	unsigned int portidx = wcd->ch_info[mixer->reg].port_num;
-+	unsigned int ch_id = mixer->reg;
-+	unsigned int portidx;
-+
-+	/* in HPH PCM mode the HPH stream rides the HIFI_PCM port */
-+	if (wcd939x->hph_pcm_enabled && !wcd->is_tx) {
-+		if (ch_id == WCD939X_HPH_L)
-+			ch_id = WCD939X_HIFI_PCM_L;
-+		else if (ch_id == WCD939X_HPH_R)
-+			ch_id = WCD939X_HIFI_PCM_R;
-+	}
-+	portidx = wcd->ch_info[ch_id].port_num;
+-	u8 ch_mask = wcd->ch_info[mixer->reg].ch_mask;
++	unsigned int ch_id = wcd939x_swr_channel_id(wcd, mixer->reg);
++	unsigned int portidx = wcd->ch_info[ch_id].port_num;
++	u8 ch_mask = wcd->ch_info[ch_id].ch_mask;
  
- 	ucontrol->value.integer.value[0] = wcd->port_enable[portidx] ? 1 : 0;
+ 	ucontrol->value.integer.value[0] = !!(wcd->port_config[portidx - 1].ch_mask & ch_mask);
  
-@@ -1819,11 +2075,21 @@
+@@ -1824,14 +2087,15 @@
  	struct snd_soc_component *comp = snd_kcontrol_chip(kcontrol);
  	struct wcd939x_priv *wcd939x = snd_soc_component_get_drvdata(comp);
  	struct wcd939x_sdw_priv *wcd = wcd939x->sdw_priv[mixer->shift];
 -	unsigned int portidx = wcd->ch_info[mixer->reg].port_num;
-+	unsigned int ch_id = mixer->reg;
-+	unsigned int portidx;
-+
-+	/* in HPH PCM mode the HPH stream rides the HIFI_PCM port */
-+	if (wcd939x->hph_pcm_enabled && !wcd->is_tx) {
-+		if (ch_id == WCD939X_HPH_L)
-+			ch_id = WCD939X_HIFI_PCM_L;
-+		else if (ch_id == WCD939X_HPH_R)
-+			ch_id = WCD939X_HIFI_PCM_R;
-+	}
-+	portidx = wcd->ch_info[ch_id].port_num;
+-	u8 ch_mask = wcd->ch_info[mixer->reg].ch_mask;
++	unsigned int ch_id = wcd939x_swr_channel_id(wcd, mixer->reg);
++	unsigned int portidx = wcd->ch_info[ch_id].port_num;
++	u8 ch_mask = wcd->ch_info[ch_id].ch_mask;
+ 	bool enable = !!ucontrol->value.integer.value[0];
  
- 	wcd->port_enable[portidx] = !!ucontrol->value.integer.value[0];
+ 	if (enable == !!(wcd->port_config[portidx - 1].ch_mask & ch_mask))
+ 		return 0;
  
--	wcd939x_connect_port(wcd, portidx, mixer->reg, wcd->port_enable[portidx]);
-+	wcd939x_connect_port(wcd, portidx, ch_id, wcd->port_enable[portidx]);
+-	wcd939x_connect_port(wcd, portidx, mixer->reg, enable);
++	wcd939x_connect_port(wcd, portidx, ch_id, enable);
  
  	return 1;
  }
-@@ -2511,6 +2777,9 @@
+@@ -2511,6 +2775,9 @@
  
  static const struct snd_kcontrol_new wcd939x_snd_controls[] = {
  	/* RX Path */

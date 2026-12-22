@@ -29,9 +29,9 @@ which the A730 setup never does.
 
 https://github.com/qualcomm-linux/kgsl/blob/2b2d762c0b843c560d2ae2203f6b3cfe1474fb3f/adreno_gen7.c
 ---
---- a/drivers/gpu/drm/msm/adreno/a6xx_catalog.c
-+++ b/drivers/gpu/drm/msm/adreno/a6xx_catalog.c
-@@ -1382,6 +1382,33 @@
+--- a/drivers/gpu/drm/msm/adreno/a7xx_catalog.c
++++ b/drivers/gpu/drm/msm/adreno/a7xx_catalog.c
+@@ -209,6 +209,33 @@
  
  DECLARE_ADRENO_REGLIST_LIST(a7xx_pwrup_reglist);
  
@@ -65,7 +65,7 @@ https://github.com/qualcomm-linux/kgsl/blob/2b2d762c0b843c560d2ae2203f6b3cfe1474
  /* Applicable for X185, A750 */
  static const u32 a750_ifpc_reglist_regs[] = {
  	REG_A6XX_TPL1_BICUBIC_WEIGHTS_TABLE(0),
-@@ -1516,8 +1543,7 @@
+@@ -319,8 +346,7 @@
  		.a6xx = &(const struct a6xx_info) {
  			.hwcg = a730_hwcg,
  			.protect = &a730_protect,
