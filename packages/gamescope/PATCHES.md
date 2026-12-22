@@ -119,3 +119,6 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
 - `patches/0049-armada-app-session-strip.patch`
   source: https://github.com/JPyke3/armada/blob/107c90002b2bddf676b410a0670fbb048a0a5a20/packages/gamescope/patches/0041-bottom-app-session-strip.patch
   notes: Keep video surface sizing and touch routing when the app strip is inactive.
+
+- `patches/0050-keep-first-wayland-frame.patch`
+  source: armada

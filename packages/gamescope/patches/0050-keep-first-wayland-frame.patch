@@ -1,0 +1,50 @@
+From e69eabdfcd4deb57e24ef0a29a624e71e1c4e980 Mon Sep 17 00:00:00 2001
+From: Jacob Pyke <github@pyk.ee>
+Date: Wed, 23 Dec 2026 00:56:38 +0700
+Subject: [PATCH] fix(gamescope): keep the first frame of newly mapped Wayland
+ surfaces
+
+A layer surface can map and commit between checking the window list
+and collecting new buffers. Dropping its first commit loses a static
+session bar until the next switch. Collect the buffers first so their
+map events are visible when refreshing the window list.
+
+---
+ src/steamcompmgr.cpp | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
+index 80463d6..21d47c6 100644
+--- a/src/steamcompmgr.cpp
++++ b/src/steamcompmgr.cpp
+@@ -9228,10 +9228,9 @@ void check_new_xwayland_res(xwayland_ctx_t *ctx)
+ 	}
+ }
+ 
+-void check_new_xdg_res()
++static void check_new_xdg_res( std::vector<ResListEntry_t> &commits )
+ {
+-	std::vector<ResListEntry_t> tmp_queue = wlserver_xdg_commit_queue();
+-	for ( auto &entry : tmp_queue )
++	for ( auto &entry : commits )
+ 	{
+ 		steamcompmgr_win_t *w = nullptr;
+ 		for ( const auto &xdg_win : g_steamcompmgr_xdg_wins )
+@@ -9940,6 +9939,8 @@ bool g_bAppWantsHDRCached = false;
+ 
+ void steamcompmgr_check_xdg(bool vblank, uint64_t vblank_idx)
+ {
++	// A surface can map and submit its only buffer between the two snapshots.
++	auto commits = wlserver_xdg_commit_queue();
+ 	if (wlserver_xdg_dirty())
+ 	{
+ 		g_steamcompmgr_xdg_focus.focusWindow = nullptr;
+@@ -10007,7 +10008,7 @@ void steamcompmgr_check_xdg(bool vblank, uint64_t vblank_idx)
+ 		wlserver_unlock();
+ 	}
+ 
+-	check_new_xdg_res();
++	check_new_xdg_res( commits );
+ }
+ 
+ void update_edid_prop()
