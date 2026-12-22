@@ -692,9 +692,12 @@ def action_set_companion_locked(request):
     if not isinstance(locked, bool):
         raise ValueError("invalid companion locked state")
     # gamescope sleeps the bottom screen and drops its touch while this is set.
+    script = ('read -r display <"$XDG_RUNTIME_DIR/gamescope-environment" && '
+              '[[ "$display" =~ ^DISPLAY=:[0-9]+([.][0-9]+)?$ ]] && '
+              'exec /usr/bin/xprop -display "${display#DISPLAY=}" "$@"')
     subprocess.run(
         session_user_command(
-            "DISPLAY=:0", "/usr/bin/xprop", "-root",
+            "/usr/bin/bash", "-c", script, "xprop", "-root",
             "-f", "GAMESCOPE_COMPANION_LOCKED", "32c",
             "-set", "GAMESCOPE_COMPANION_LOCKED", str(int(locked)),
         ),

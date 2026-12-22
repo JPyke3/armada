@@ -118,6 +118,30 @@ assert control.BOTTOM_SCREEN_BRIGHTNESS_PATH.read_text() == "40\n"
 control.restore_bottom_screen_brightness()
 assert (secondary_backlight / "brightness").read_text() == "255\n"
 
+
+def lock_command(*args):
+    command = [arg.replace("/usr/bin/xprop", str(xprop)) for arg in args]
+    return ["env", f"XDG_RUNTIME_DIR={work}", *command]
+
+
+xprop = work / "xprop"
+xprop.write_text('#!/bin/sh\necho "$@" > "$XDG_RUNTIME_DIR/lock-command"\n')
+xprop.chmod(0o755)
+control.session_user_command = lock_command
+env = work / "gamescope-environment"
+for display, locked in ((":0", True), (":1", False), (":12.0", True)):
+    env.write_text(f"DISPLAY={display}\nGAMESCOPE_WAYLAND_DISPLAY=gamescope-1\n")
+    assert control.action_set_companion_locked({"locked": locked}) == {"locked": locked}
+    assert (work / "lock-command").read_text().strip() == (
+        f"-display {display} -root -f GAMESCOPE_COMPANION_LOCKED 32c -set GAMESCOPE_COMPANION_LOCKED {int(locked)}")
+env.write_text("DISPLAY=elsewhere:0\n")
+try:
+    control.action_set_companion_locked({"locked": False})
+except subprocess.CalledProcessError:
+    pass
+else:
+    raise AssertionError("invalid session display was accepted")
+
 helper_calls = []
 control.run = lambda command, timeout=20: helper_calls.append(command)
 control.session_user_command = lambda *command: list(command)
