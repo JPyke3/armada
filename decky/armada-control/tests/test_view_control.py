@@ -162,13 +162,13 @@ class CompanionTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.focus.exists())
         await self.unlock()
         with patch.object(view_control, "active_game_session", side_effect=AssertionError("unexpected loginctl")):
-            await self.plugin.report_view_focus(4294967295, "Portal 2")
+            await self.plugin.report_view_focus(4294967295, "Portal 2", 77)
             self.assertEqual(stat.S_IMODE(self.focus.stat().st_mode), 0o640)
             self.assertEqual(self.focus.stat().st_gid, self.path.stat().st_gid)
             with self.focus.open() as previous:
                 await self.plugin.report_view_focus(0)
-                self.assertEqual(previous.read(), '{"appid":4294967295,"name":"Portal 2"}')
-            self.assertEqual(self.focus.read_text(), '{"appid":0,"name":""}')
+                self.assertEqual(previous.read(), '{"appid":4294967295,"name":"Portal 2","account":77}')
+            self.assertEqual(self.focus.read_text(), '{"appid":0,"name":"","account":0}')
             await self.plugin.report_view_focus(None)
             self.assertFalse(self.focus.exists())
 
@@ -207,6 +207,9 @@ class CompanionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_bad_focus_or_failed_publication_does_not_retain_stale_data(self):
         await self.unlock()
+        for account in (True, -1, 2**32, "../1"):
+            with self.assertRaises(ValueError):
+                await self.plugin.report_view_focus(1, "Game", account)
         for appid, name in ((-1, ""), (2**32, ""), (True, ""), (1.5, ""), ("620", ""), (1, 42)):
             await self.plugin.report_view_focus(1)
             with self.assertRaises(ValueError):

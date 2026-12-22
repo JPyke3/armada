@@ -106,8 +106,8 @@ class Plugin:
     async def report_view_lock(self, locked, observed_at):
         await self._view.report_lock(locked, observed_at)
 
-    async def report_view_focus(self, appid, name=""):
-        self._view.report_focus(appid, name)
+    async def report_view_focus(self, appid, name="", account=0):
+        self._view.report_focus(appid, name, account)
 
     # Offload blocking work to a thread so a slow call can't stall Decky's asyncio loop.
     async def get_config(self):

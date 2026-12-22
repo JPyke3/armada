@@ -22,6 +22,7 @@ type NavContext = {
 
 type Routes = { location?: { pathname?: string }; listen?(listener: Listener): Listener };
 type Steam = {
+  App?: { m_CurrentUser?: { strSteamID?: string } | null };
   SteamUIStore?: {
     WindowStore?: {
       GamepadUIMainWindowInstance?: {
@@ -61,7 +62,7 @@ function librarySelection(path: string, context: NavContext): Selection {
 
 export function registerViewFocus({ steam, report }: {
   steam: Steam;
-  report: (appid: Selection, name: string) => Promise<void>;
+  report: (appid: Selection, name: string, account: number) => Promise<void>;
 }): () => void {
   let context: NavContext | undefined;
   let routes: Routes | undefined;
@@ -120,7 +121,12 @@ export function registerViewFocus({ steam, report }: {
           if (typeof title === "string") name = title;
         } catch {}
       }
-      try { await report(appid, name); } catch { sent = undefined; }
+      let account = 0;
+      try {
+        const id = steam.App?.m_CurrentUser?.strSteamID;
+        if (id && /^\d{17}$/.test(id)) account = Number(BigInt.asUintN(32, BigInt(id)));
+      } catch {}
+      try { await report(appid, name, account); } catch { sent = undefined; }
     } while (pending && !stopped);
     busy = false;
   }

@@ -206,20 +206,21 @@ class ViewControl:
         except OSError:
             LOG.exception("Could not clear Armada View focus")
 
-    def report_focus(self, appid, name):
+    def report_focus(self, appid, name, account):
         if self.server is None:
             return
         if appid is None or not self._unlocked():
             self._clear_focus()
             return
-        if type(appid) is not int or not 0 <= appid <= 0xffffffff or not isinstance(name, str):
+        if not isinstance(name, str) or any(type(i) is not int or not 0 <= i <= 0xffffffff for i in (appid, account)):
             self._clear_focus()
             raise ValueError("Invalid Steam focus")
         temp = None
         try:
             fd, temp = tempfile.mkstemp(dir=self._focus.parent, prefix=".view-focus.")
             with os.fdopen(fd, "w", encoding="utf-8") as output:
-                json.dump({"appid": appid, "name": name if appid else ""}, output, separators=(",", ":"))
+                json.dump({"appid": appid, "name": name if appid else "", "account": account},
+                          output, separators=(",", ":"))
                 os.fchown(fd, -1, self._gid)
                 os.fchmod(fd, 0o640)
             if self._unlocked():

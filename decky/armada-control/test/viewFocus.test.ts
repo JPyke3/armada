@@ -77,6 +77,24 @@ test("the initial highlight and the next tile on the same route reach View befor
   assert.deepEqual(reports, [[1, "Game 1"], [4294967295, "Game 4294967295"]]);
 });
 
+test("custom artwork follows the active account without losing low SteamID bits", async t => {
+  const view = gamepad(tile(1));
+  const accounts: number[] = [];
+  let id = "76561197960265805";
+  const stop = registerViewFocus({
+    steam: {
+      App: { m_CurrentUser: { get strSteamID() { return id; } } },
+      SteamUIStore: { WindowStore: { GamepadUIMainWindowInstance: view.main } },
+    },
+    async report(_appid, _name, account) { accounts.push(account); },
+  });
+  t.after(stop);
+  await settle();
+  id = "";
+  view.focus(tile(2));
+  assert.deepEqual(accounts, [77, 0]);
+});
+
 test("the Home carousel follows Steam's focused portrait as well", async t => {
   const view = gamepad(tile(5), "/library/home");
   const { reports } = observe(t, view);
