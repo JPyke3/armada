@@ -1,0 +1,182 @@
+From 8a4f34022b810dec09a2cb0603ad4af2b219352b Mon Sep 17 00:00:00 2001
+From: Jacob Pyke <github@pyk.ee>
+Date: Wed, 23 Dec 2026 00:31:48 +0700
+Subject: [PATCH] feat(mangoapp): export recent game frames for Armada View
+
+Gamescope delivers app intervals to one queue reader. Publish a small
+per-game snapshot from that reader so the second screen can graph actual
+frames even when the HUD is hidden. Keep control messages in their own
+buffer so a simultaneous overlay toggle cannot replace a frame.
+
+---
+ src/app/armada_view_frames.h | 82 ++++++++++++++++++++++++++++++++++++
+ src/app/main.cpp             | 23 ++++++----
+ 2 files changed, 96 insertions(+), 9 deletions(-)
+ create mode 100644 src/app/armada_view_frames.h
+
+diff --git a/src/app/armada_view_frames.h b/src/app/armada_view_frames.h
+new file mode 100644
+index 0000000..c32a540
+--- /dev/null
++++ b/src/app/armada_view_frames.h
+@@ -0,0 +1,82 @@
++#pragma once
++
++#include <chrono>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <deque>
++#include <filesystem>
++#include <string>
++#include <unistd.h>
++
++class ArmadaViewFrames {
++public:
++    bool enabled() const { return !root.empty(); }
++
++    bool sample(uint32_t app, uint64_t duration_ns) {
++        if (app != current_app) {
++            current_app = app;
++            samples.clear();
++        }
++        if (!app || app == 769 || app == UINT32_MAX || !duration_ns || duration_ns > 5'000'000'000ULL)
++            return false;
++        const auto now = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            std::chrono::steady_clock::now().time_since_epoch()).count();
++        if (!samples.empty() && now - samples.back().at > 3'000'000'000LL)
++            samples.clear();
++        samples.push_back({now, duration_ns});
++        while (samples.size() > 3000 || now - samples.front().at > 12'000'000'000LL)
++            samples.pop_front();
++        if (samples.size() > 1 && now < next_write)
++            return false;
++        next_write = now + 500'000'000LL;
++        return true;
++    }
++
++    void publish(uint32_t limit) const {
++        const auto directory = root / std::to_string(current_app);
++        std::error_code error;
++        std::filesystem::create_directories(directory, error);
++        if (error)
++            return;
++        const auto path = directory / "gamescope.csv";
++        auto pending = (directory / ".gamescope.XXXXXX").string();
++        const int descriptor = mkstemp(pending.data());
++        if (descriptor < 0)
++            return;
++        FILE *const stream = fdopen(descriptor, "w");
++        if (!stream) {
++            close(descriptor);
++            unlink(pending.c_str());
++            return;
++        }
++        fputs("fps,frametime,elapsed,fps_limit\n", stream);
++        uint64_t elapsed = 0;
++        for (const auto &sample : samples) {
++            elapsed += sample.duration_ns;
++            fprintf(stream, ",%llu.%06llu,%llu,%u\n",
++                    static_cast<unsigned long long>(sample.duration_ns / 1'000'000),
++                    static_cast<unsigned long long>(sample.duration_ns % 1'000'000),
++                    static_cast<unsigned long long>(elapsed),
++                    &sample == &samples.back() && limit != UINT32_MAX ? limit : 0);
++        }
++        const bool complete = !ferror(stream);
++        if (fclose(stream) != 0 || !complete || rename(pending.c_str(), path.c_str()) != 0)
++            unlink(pending.c_str());
++    }
++
++private:
++    struct Sample { int64_t at; uint64_t duration_ns; };
++    std::deque<Sample> samples;
++    const std::filesystem::path root = output_dir();
++    uint32_t current_app = 0;
++    int64_t next_write = 0;
++
++    static std::filesystem::path output_dir() {
++        const char *runtime = std::getenv("XDG_RUNTIME_DIR");
++        const char *enabled = std::getenv("ARMADA_VIEW_FRAME_EXPORT");
++        if (!runtime || runtime[0] != '/' || !enabled || std::string(enabled) != "1")
++            return {};
++        return std::filesystem::path(runtime) / "armada-view-frames";
++    }
++};
+diff --git a/src/app/main.cpp b/src/app/main.cpp
+index 36b1f6e..63e19b6 100644
+--- a/src/app/main.cpp
++++ b/src/app/main.cpp
+@@ -17,6 +17,7 @@
+ #include "notify.h"
+ #include "mangoapp.h"
+ #include "mangoapp_proto.h"
++#include "armada_view_frames.h"
+ #include <GLFW/glfw3.h>
+ #ifdef __linux__
+ #include "implot.h"
+@@ -48,7 +49,6 @@ static int msgid;
+ static bool mangoapp_paused = false;
+ std::mutex mangoapp_m;
+ std::condition_variable mangoapp_cv;
+-static uint8_t raw_msg[1024] = {0};
+ static uint32_t screenWidth, screenHeight;
+ static std::atomic_bool g_x_dead{false};
+ 
+@@ -99,10 +99,11 @@ static unsigned int get_prop(const char* propName){
+ }
+ 
+ static void ctrl_thread(){
++    uint8_t raw_msg[1024] = {};
+     while (1){
+         const struct mangoapp_ctrl_msgid1_v1 *mangoapp_ctrl_v1 = (const struct mangoapp_ctrl_msgid1_v1*) raw_msg;
+         memset(raw_msg, 0, sizeof(raw_msg));
+-        msgrcv(msgid, (void *) raw_msg, sizeof(raw_msg), 2, 0);
++        msgrcv(msgid, (void *) raw_msg, sizeof(raw_msg) - sizeof(long), 2, 0);
+         switch (mangoapp_ctrl_v1->log_session) {
+             case 0:
+                 // Keep as-is
+@@ -173,6 +174,7 @@ static void gamescope_frametime(uint64_t app_frametime_ns, uint64_t latency_ns){
+ }
+ 
+ static void msg_read_thread(){
++    uint8_t raw_msg[1024] = {};
+     for (size_t i = 0; i < 200; i++){
+         HUDElements.gamescope_debug_app.push_back(0);
+         HUDElements.gamescope_debug_latency.push_back(0);
+@@ -184,11 +186,12 @@ static void msg_read_thread(){
+     const struct mangoapp_msg_v1 *mangoapp_v1 = (const struct mangoapp_msg_v1*) raw_msg;
+ 
+     uint32_t previous_game_pid = 0;
++    ArmadaViewFrames armada_view_frames;
+ 
+     while (1){
+         // make sure that the message recieved is compatible
+         // and that we're not trying to use variables that don't exist (yet)
+-        size_t msg_size = msgrcv(msgid, (void *) raw_msg, sizeof(raw_msg), 1, 0);
++        size_t msg_size = msgrcv(msgid, (void *) raw_msg, sizeof(raw_msg) - sizeof(long), 1, 0);
+         if (msg_size != size_t(-1))
+         {
+             if (hdr->version == 1){
+@@ -219,14 +222,16 @@ static void msg_read_thread(){
+                     // msgrcv counts the payload without the leading message type.
+                     HUDElements.g_upscaler = msg_size >= offsetof(mangoapp_msg_v1, upscaler) + sizeof(mangoapp_v1->upscaler) - sizeof(long)
+                         ? mangoapp_v1->upscaler : -1;
+-                    if (!real_params->enabled[OVERLAY_PARAM_ENABLED_mangoapp_steam]){
+-                        steam_focused = get_prop("GAMESCOPE_FOCUSED_APP_GFX") == 769;
+-                    } else {
+-                        steam_focused = false;
+-                    }
++                    const bool hide_over_steam = !real_params->enabled[OVERLAY_PARAM_ENABLED_mangoapp_steam];
++                    const auto focused_app = hide_over_steam || armada_view_frames.enabled()
++                        ? get_prop("GAMESCOPE_FOCUSED_APP_GFX") : 0;
++                    steam_focused = hide_over_steam && focused_app == 769;
+ 
+-                    if (msg_size > offsetof(mangoapp_msg_v1, latency_ns))
++                    if (msg_size > offsetof(mangoapp_msg_v1, latency_ns)) {
+                         gamescope_frametime(mangoapp_v1->app_frametime_ns, mangoapp_v1->latency_ns);
++                        if (armada_view_frames.enabled() && armada_view_frames.sample(focused_app, mangoapp_v1->app_frametime_ns))
++                            armada_view_frames.publish(get_prop("GAMESCOPE_FPS_LIMIT"));
++                    }
+ 
+                     if (should_new_frame)
+                     {
