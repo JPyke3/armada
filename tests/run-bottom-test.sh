@@ -250,6 +250,8 @@ sleep 0.1
 kill -0 "$waiting"
 touch "$tmp/runtime/armada-bottom-env"
 wait "$waiting"
+default_unit="$ROOT/system_files/etc/skel/.config/systemd/user/gamescope-session-plus@steam.service.wants/armada-bottom-screen.service"
+[[ "$ROOT/system_files$(readlink "$default_unit")" == "$BOTTOM_SERVICE" ]]
 grep -Fxq 'PartOf=armada-bottom-gamescope.service' "$BOTTOM_SERVICE"
 grep -Fxq 'WantedBy=gamescope-session-plus@steam.service' "$BOTTOM_SERVICE"
 grep -Fxq 'After=armada-bottom-gamescope.service' "$BOTTOM_SERVICE"
