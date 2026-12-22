@@ -1,11 +1,11 @@
-%global commit fed2ddaea67907ce03fc0ce8c8beaf5d7ba92c93
-%global source_sha256 fa5e6f60a7ae009213269accbf2097087630c95b88afd79948af1519f1eb00fb
+%global commit c0bb3d34d55c92d8243fbb6b929a9560d848e452
+%global source_sha256 82ee7c7c1ee26a52afecb14bfc9ed492eb6f4060b7c0e604f40dee9272cdc27f
 %global app_id io.github.JPyke3.ArmadaView
 %global debug_package %{nil}
 %global source_date_epoch_from_changelog 0
 
 Name:           armada-view
-Version:        0.1.0
+Version:        1.0.0
 Release:        1%{?dist}.armada
 Summary:        Second-screen shell for Armada Game Mode
 License:        Redistribution permitted by the author
