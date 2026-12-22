@@ -1,28 +1,28 @@
-From 0be3d79831d8c35eda97930d83b9bd0902e41d52 Mon Sep 17 00:00:00 2001
+From bae49aa20ea5ee2fb43c0f3a354bf2f5bedc3011 Mon Sep 17 00:00:00 2001
 From: JPyke3 <github@pyk.ee>
 Date: Wed, 23 Dec 2026 00:05:46 +0700
 Subject: [PATCH] feat(gamescope): reserve the bottom strip for touch controls
 
 Selected apps need space above the bottom shell controls. Fit the app and
-strip into separate regions, and route touch using the bounds of the
-presented frame.
+strip into separate regions and route touch and pointer input using the
+presented bounds. Keep each drag on the surface where it started.
 ---
- src/ArmadaSessionStrip.hpp  |  59 +++++++++++
+ src/ArmadaSessionStrip.hpp  |  65 +++++++++++
  src/commit.h                |   1 +
- src/steamcompmgr.cpp        | 193 ++++++++++++++++++++++++++++--------
+ src/steamcompmgr.cpp        | 193 ++++++++++++++++++++++++-------
  src/steamcompmgr.hpp        |   3 +-
  src/steamcompmgr_shared.hpp |   3 +-
- src/wlserver.cpp            | 163 +++++++++++++++++++++++++++---
+ src/wlserver.cpp            | 221 ++++++++++++++++++++++++++++++++----
  src/wlserver.hpp            |   4 +
- 7 files changed, 371 insertions(+), 55 deletions(-)
+ 7 files changed, 425 insertions(+), 65 deletions(-)
  create mode 100644 src/ArmadaSessionStrip.hpp
 
 diff --git a/src/ArmadaSessionStrip.hpp b/src/ArmadaSessionStrip.hpp
 new file mode 100644
-index 0000000..f8afd49
+index 0000000..f9165c8
 --- /dev/null
 +++ b/src/ArmadaSessionStrip.hpp
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,65 @@
 +#pragma once
 +
 +#include <algorithm>
@@ -45,6 +45,12 @@ index 0000000..f8afd49
 +	bool Contains( double px, double py ) const
 +	{
 +		return windowId && px >= x && py >= y && px < x + width && py < y + height;
++	}
++
++	void ToSurface( double &px, double &py ) const
++	{
++		px = ( px - x ) * surface.width / width;
++		py = ( py - y ) * surface.height / height;
 +	}
 +};
 +
@@ -95,7 +101,7 @@ index 05184de..54f9450 100644
  	std::optional<UpscaledTexture_t> upscaledTexture;
  
 diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
-index e64f28c..80463d6 100644
+index e64f28c..1460ef9 100644
 --- a/src/steamcompmgr.cpp
 +++ b/src/steamcompmgr.cpp
 @@ -2467,7 +2467,8 @@ void MouseCursor::GetDesiredSize( int& nWidth, int &nHeight )
@@ -104,7 +110,7 @@ index e64f28c..80463d6 100644
  
 -void MouseCursor::paint(steamcompmgr_win_t *window, steamcompmgr_win_t *fit, struct FrameInfo_t *frameInfo)
 +void MouseCursor::paint(steamcompmgr_win_t *window, steamcompmgr_win_t *fit, struct FrameInfo_t *frameInfo,
-+						const ArmadaTouchTarget *armadaApp)
++						bool armadaApp)
  {
  	if ( m_imageEmpty || wlserver.bCursorHidden )
  		return;
@@ -118,8 +124,8 @@ index e64f28c..80463d6 100644
 -	cursorOffsetY = (currentOutputHeight - sourceHeight * currentScaleRatio_y) / 2.0f;
 +	if ( armadaApp )
 +	{
-+		scaledX = armadaApp->x + winX * armadaApp->width / armadaApp->surface.width;
-+		scaledY = armadaApp->y + winY * armadaApp->height / armadaApp->surface.height;
++		scaledX = winX;
++		scaledY = winY;
 +	}
 +	else
 +	{
@@ -360,7 +366,7 @@ index e64f28c..80463d6 100644
 -			input, w == input ? fit : nullptr,
 -			&frameInfo);
 +			input, w == input ? fit : nullptr, &frameInfo,
-+			w == input && armadaFrame.app.windowId ? &armadaFrame.app : nullptr);
++			w == input && armadaFrame.app.windowId );
  	}
  
  	if ( !bValidContents || GetBackend()->IsPaused() )
@@ -441,7 +447,7 @@ index e64f28c..80463d6 100644
  
  	// When we have observed both a complete commit and a VBlank, we should request a new frame.
 diff --git a/src/steamcompmgr.hpp b/src/steamcompmgr.hpp
-index c1d1ab0..b31cddd 100644
+index c1d1ab0..fe9b40b 100644
 --- a/src/steamcompmgr.hpp
 +++ b/src/steamcompmgr.hpp
 @@ -69,7 +69,8 @@ public:
@@ -450,7 +456,7 @@ index c1d1ab0..b31cddd 100644
  
 -	void paint(steamcompmgr_win_t *window, steamcompmgr_win_t *fit, FrameInfo_t *frameInfo);
 +	void paint(steamcompmgr_win_t *window, steamcompmgr_win_t *fit, FrameInfo_t *frameInfo,
-+		   const ArmadaTouchTarget *armadaApp = nullptr);
++		   bool armadaApp = false);
  	void setDirty();
  
  	// Will take ownership of data.
@@ -483,7 +489,7 @@ index 5bf7d3a..15164cd 100644
  	bool bHasExternalOverlayProp = false;
  	// Set by per-connector mangoapp instances.
 diff --git a/src/wlserver.cpp b/src/wlserver.cpp
-index 2f9ba24..cfdba4c 100644
+index 2f9ba24..72c382f 100644
 --- a/src/wlserver.cpp
 +++ b/src/wlserver.cpp
 @@ -169,6 +169,39 @@ bool wlserver_process_hotkeys( wlr_keyboard *keyboard, uint32_t key, bool press
@@ -604,12 +610,108 @@ index 2f9ba24..cfdba4c 100644
  					wlr_xdg_toplevel_set_activated( new_xdg->toplevel, true );
  			}
  		}
-@@ -4267,10 +4311,83 @@ void wlserver_gesture_flush()
+@@ -3745,8 +3789,19 @@ static void wlserver_drag_anchor_release()
+ 	nudge_steamcompmgr();
+ }
+ 
++static ArmadaTouchFrame s_armadaTouchFrame;
++
++static bool wlserver_armada_pointer_active()
++{
++	return s_armadaTouchFrame.app.windowId && wlserver_armada_reserved_bottom() &&
++		s_armadaTouchFrame.selectedWindow == wlserver_armada_selected_window();
++}
++
+ static std::pair<int, int> wlserver_get_cursor_bounds()
+ {
++	if ( wlserver_armada_pointer_active() )
++		return { int( s_armadaTouchFrame.output.width ), int( s_armadaTouchFrame.output.height ) };
++
+ 	auto [nWidth, nHeight] = wlserver_get_surface_extent( wlserver.mouse_focus_surface );
+ 	for ( auto iter : wlserver.current_dropdown_surfaces )
+ 	{
+@@ -4019,6 +4074,38 @@ static bool wlserver_apply_constraint( double *dx, double *dy )
+ 	return true;
+ }
+ 
++static void wlserver_pointer_motion( uint32_t time )
++{
++	auto *seat = wlserver.wlr.seat;
++	double sx = wlserver.mouse_surface_cursorx;
++	double sy = wlserver.mouse_surface_cursory;
++	if ( wlserver_armada_pointer_active() )
++	{
++		const auto &frame = s_armadaTouchFrame;
++		const bool dragging = seat->pointer_state.button_count > 0;
++		auto *focus = seat->pointer_state.focused_surface;
++		const bool strip = dragging ? focus != wlserver.mouse_focus_surface : sy >= frame.contentHeight;
++		const auto &target = strip ? frame.bar : frame.app;
++		auto *window = wlserver_armada_find_window( target.windowId );
++		auto *surface = window ? window->main_surface() : nullptr;
++		if ( !surface || ( !dragging && !target.Contains( sx, sy ) ) )
++			return wlr_seat_pointer_notify_clear_focus( seat );
++		if ( dragging && focus != surface )
++			return;
++		target.ToSurface( sx, sy );
++		if ( !dragging && !wlr_surface_point_accepts_input( surface, sx, sy ) )
++			return wlr_seat_pointer_notify_clear_focus( seat );
++		if ( focus != surface )
++			wlr_seat_pointer_notify_enter( seat, surface, sx, sy );
++	}
++	else
++	{
++		wlserver_drag_anchor_apply( sx, sy );
++	}
++
++	wlr_seat_pointer_notify_motion( seat, time, sx, sy );
++}
++
+ void wlserver_mousemotion( double dx, double dy, uint32_t time )
+ {
+ 	assert( wlserver_is_lock_held() );
+@@ -4044,11 +4131,7 @@ void wlserver_mousemotion( double dx, double dy, uint32_t time )
+ 
+ 	wlserver_oncursorevent();
+ 
+-	double sx = wlserver.mouse_surface_cursorx;
+-	double sy = wlserver.mouse_surface_cursory;
+-	wlserver_drag_anchor_apply( sx, sy );
+-
+-	wlr_seat_pointer_notify_motion( wlserver.wlr.seat, time, sx, sy );
++	wlserver_pointer_motion( time );
+ 	wlr_seat_pointer_notify_frame( wlserver.wlr.seat );
+ }
+ 
+@@ -4067,11 +4150,7 @@ void wlserver_mousewarp( double x, double y, uint32_t time, bool bSynthetic )
+ 
+ 	wlserver_oncursorevent();
+ 
+-	double sx = wlserver.mouse_surface_cursorx;
+-	double sy = wlserver.mouse_surface_cursory;
+-	wlserver_drag_anchor_apply( sx, sy );
+-
+-	wlr_seat_pointer_notify_motion( wlserver.wlr.seat, time, sx, sy );
++	wlserver_pointer_motion( time );
+ 	wlr_seat_pointer_notify_frame( wlserver.wlr.seat );
+ }
+ 
+@@ -4090,7 +4169,12 @@ void wlserver_mousebutton( int button, bool press, uint32_t time )
+ 
+ 	wlserver_oncursorevent();
+ 
++	const bool armada = wlserver_armada_pointer_active();
++	if ( armada && press )
++		wlserver_pointer_motion( time );
+ 	wlr_seat_pointer_notify_button( wlserver.wlr.seat, time, button, press ? WL_POINTER_BUTTON_STATE_PRESSED : WL_POINTER_BUTTON_STATE_RELEASED );
++	if ( armada && !press && !wlserver.wlr.seat->pointer_state.button_count )
++		wlserver_pointer_motion( time );
+ 	wlr_seat_pointer_notify_frame( wlserver.wlr.seat );
+ 	wlserver_drag_anchor_release();
+ }
+@@ -4267,10 +4351,81 @@ void wlserver_gesture_flush()
  uint32_t previous_tx = 0;
  uint32_t previous_ty = 0;
  
-+// The Wayland lock protects the published frame and these per-contact grabs.
-+static ArmadaTouchFrame s_armadaTouchFrame;
 +struct ArmadaTouchContact
 +{
 +	ArmadaSurfaceSize output;
@@ -653,10 +755,9 @@ index 2f9ba24..cfdba4c 100644
 +
 +	auto *window = wlserver_armada_find_window( target.windowId );
 +	auto *surface = window ? window->main_surface() : nullptr;
-+	const double sx = ( x - target.x ) * target.surface.width / target.width;
-+	const double sy = ( y - target.y ) * target.surface.height / target.height;
-+	if ( surface && wlr_surface_point_accepts_input( surface, sx, sy ) &&
-+		 wlr_seat_touch_notify_down( wlserver.wlr.seat, surface, time, touchId, sx, sy ) )
++	target.ToSurface( x, y );
++	if ( surface && wlr_surface_point_accepts_input( surface, x, y ) &&
++		 wlr_seat_touch_notify_down( wlserver.wlr.seat, surface, time, touchId, x, y ) )
 +	{
 +		contact = { output, target };
 +		wlr_seat_touch_notify_frame( wlserver.wlr.seat );
@@ -676,9 +777,10 @@ index 2f9ba24..cfdba4c 100644
 +			if ( connector )
 +				apply_touchscreen_orientation( connector->GetCurrentOrientation(), &x, &y );
 +
-+			const double sx = ( x * output.width - target.x ) * target.surface.width / target.width;
-+			const double sy = ( y * output.height - target.y ) * target.surface.height / target.height;
-+			wlr_seat_touch_notify_motion( wlserver.wlr.seat, time, touch_id, sx, sy );
++			x *= output.width;
++			y *= output.height;
++			target.ToSurface( x, y );
++			wlr_seat_touch_notify_motion( wlserver.wlr.seat, time, touch_id, x, y );
 +			wlr_seat_touch_notify_frame( wlserver.wlr.seat );
 +		}
 +		bump_input_counter();
@@ -688,7 +790,7 @@ index 2f9ba24..cfdba4c 100644
  	if ( wlserver.mouse_focus_surface != NULL )
  	{
  		double tx = x;
-@@ -4386,6 +4503,12 @@ void wlserver_touchdown( double x, double y, int touch_id, uint32_t time, gamesc
+@@ -4386,6 +4541,12 @@ void wlserver_touchdown( double x, double y, int touch_id, uint32_t time, gamesc
  {
  	assert( wlserver_is_lock_held() );
  
@@ -701,7 +803,7 @@ index 2f9ba24..cfdba4c 100644
  	if ( wlserver.mouse_focus_surface != NULL )
  	{
  		double tx = x;
-@@ -4450,6 +4573,18 @@ void wlserver_touchup( int touch_id, uint32_t time )
+@@ -4450,6 +4611,18 @@ void wlserver_touchup( int touch_id, uint32_t time )
  {
  	assert( wlserver_is_lock_held() );
  
