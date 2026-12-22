@@ -214,17 +214,28 @@ dnf5 -y install --setopt=install_weak_deps=False "${desktop_pkgs[@]}"
 # Multimedia
 #
 
-dnf5 -y install --setopt=install_weak_deps=False \
+media_pkgs=(ffmpeg ffmpeg-libs gstreamer1-plugin-libav gstreamer1-plugins-ugly libldac)
+if ! dnf5 -y install --setopt=install_weak_deps=False \
     --repofrompath 'negativo-multimedia,https://negativo17.org/repos/multimedia/fedora-$releasever/$basearch/' \
     --setopt=negativo-multimedia.gpgcheck=0 \
     --setopt=negativo-multimedia.repo_gpgcheck=0 \
-    ffmpeg \
-    ffmpeg-libs \
-    gstreamer1-plugin-libav \
-    gstreamer1-plugins-ugly \
-    libavcodec \
-    libfdk-aac \
-    libldac
+    "${media_pkgs[@]}" libavcodec libfdk-aac; then
+    dnf5 -y install --setopt=install_weak_deps=False distribution-gpg-keys
+    fedora=$(rpm -E %fedora)
+    fusion=()
+    for repo in free nonfree; do
+        base="https://download1.rpmfusion.org/$repo/fedora"
+        key="file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-$repo-fedora-$fedora"
+        fusion+=(
+            --repofrompath "rpmfusion-$repo,$base/releases/$fedora/Everything/\$basearch/os/"
+            --repofrompath "rpmfusion-$repo-updates,$base/updates/$fedora/\$basearch/"
+            --setopt="rpmfusion-$repo*.gpgkey=$key"
+            --setopt="rpmfusion-$repo*.gpgcheck=1"
+        )
+    done
+    dnf5 -y install --setopt=install_weak_deps=False --allowerasing \
+        "${fusion[@]}" "${media_pkgs[@]}" fdk-aac
+fi
 
 # Install the remaining plugins from Fedora; Negativo17's full -bad package
 # pulls a large soundfont payload that Armada does not need.
