@@ -4,8 +4,11 @@ set -uo pipefail
 
 device_env=${ARMADA_DEVICE_ENV:-/usr/libexec/armada/device-env}
 fake_suspend=${ARMADA_FAKE_SUSPEND:-/usr/libexec/armada/fake-suspend}
-eval "$("$device_env" 2>/dev/null)" || true
-mode="${ARMADA_SUSPEND_MODE:-fake}"
+mode=fake
+unset ARMADA_SUSPEND_MODE
+if profile=$("$device_env" 2>/dev/null) && eval "$profile"; then
+    mode="${ARMADA_SUSPEND_MODE:-fake}"
+fi
 
 if [[ "$mode" == "fake" ]]; then
     exec "$fake_suspend" sleep

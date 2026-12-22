@@ -370,7 +370,8 @@ grep -x 'sleep' "$WORK/fake-sleep-call" >/dev/null
 [[ ! -e "$WORK/sleep-call" ]]
 
 # A device-env that resolves nothing must not reach real suspend.
-printf '%s\n' '#!/usr/bin/env bash' 'exit 1' >"$WORK/device-env"
+export ARMADA_SUSPEND_MODE=s2idle
+printf '%s\n' '#!/usr/bin/env bash' 'printf "ARMADA_SUSPEND_MODE=s2idle\\n"' 'exit 1' >"$WORK/device-env"
 chmod +x "$WORK/device-env"
 printf '[s2idle] deep\n' >"$WORK/mem_sleep"
 dispatch s2idle
