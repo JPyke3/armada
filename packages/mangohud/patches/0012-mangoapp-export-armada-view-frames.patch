@@ -1,6 +1,6 @@
-From 1b61883b2603c7823792d635081dee9bd901a519 Mon Sep 17 00:00:00 2001
+From 306c05cc722ce817813f3c22dce5c1b428dbbf79 Mon Sep 17 00:00:00 2001
 From: Jacob Pyke <github@pyk.ee>
-Date: Wed, 23 Dec 2026 04:14:15 +0700
+Date: Wed, 23 Dec 2026 04:22:17 +0700
 Subject: [PATCH] feat(mangoapp): export game frame times and resident memory
  for View
 
@@ -13,18 +13,21 @@ simultaneous overlay toggle cannot replace a frame.
 Read the active frame limit from Gamescope feedback. Steam can change
 the target over Wayland while the X11 request still holds an old value.
 
+Discard intervals longer than the three-second data timeout so the first
+frame after a gap cannot flatten the graph or skew the new 1% low.
+
 ---
- src/app/armada_view_frames.h | 96 ++++++++++++++++++++++++++++++++++++
+ src/app/armada_view_frames.h | 97 ++++++++++++++++++++++++++++++++++++
  src/app/main.cpp             | 24 +++++----
- 2 files changed, 111 insertions(+), 9 deletions(-)
+ 2 files changed, 112 insertions(+), 9 deletions(-)
  create mode 100644 src/app/armada_view_frames.h
 
 diff --git a/src/app/armada_view_frames.h b/src/app/armada_view_frames.h
 new file mode 100644
-index 0000000..5817e77
+index 0000000..f106d44
 --- /dev/null
 +++ b/src/app/armada_view_frames.h
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,97 @@
 +#pragma once
 +
 +#include <chrono>
@@ -47,11 +50,12 @@ index 0000000..5817e77
 +            current_app = app;
 +            samples.clear();
 +        }
-+        if (!app || app == 769 || app == UINT32_MAX || !duration_ns || duration_ns > 5'000'000'000ULL)
++        constexpr int64_t timeout_ns = 3'000'000'000;
++        if (!app || app == 769 || app == UINT32_MAX || !duration_ns || duration_ns > timeout_ns)
 +            return false;
 +        const auto now = std::chrono::duration_cast<std::chrono::nanoseconds>(
 +            std::chrono::steady_clock::now().time_since_epoch()).count();
-+        if (!samples.empty() && now - samples.back().at > 3'000'000'000LL)
++        if (!samples.empty() && now - samples.back().at > timeout_ns)
 +            samples.clear();
 +        samples.push_back({now, duration_ns});
 +        while (samples.size() > 3000 || now - samples.front().at > 12'000'000'000LL)
