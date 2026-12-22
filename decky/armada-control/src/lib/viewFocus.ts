@@ -63,7 +63,7 @@ function librarySelection(path: string, context: NavContext): Selection {
 export function registerViewFocus({ steam, report }: {
   steam: Steam;
   report: (appid: Selection, name: string, account: number) => Promise<void>;
-}): () => void {
+}) {
   let context: NavContext | undefined;
   let routes: Routes | undefined;
   const subscriptions: (Listener | undefined)[] = [];
@@ -132,13 +132,14 @@ export function registerViewFocus({ steam, report }: {
   }
 
   void refresh();
-  const timer = setInterval(() => {
-    sent = undefined;
-    void refresh();
-  }, 750);
-  return () => {
-    stopped = true;
-    clearInterval(timer);
-    disconnect();
+  return {
+    heartbeat() {
+      sent = undefined;
+      void refresh();
+    },
+    stop() {
+      stopped = true;
+      disconnect();
+    },
   };
 }

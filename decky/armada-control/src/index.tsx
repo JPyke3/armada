@@ -24,8 +24,8 @@ import { runGameSettingsMutation } from "./lib/gameSettingsQueue";
 export default definePlugin(() => {
   let unregisterLibraryWatcher = () => {};
   const unregisterProfileLocalization = registerSteamProfileLocalization();
-  const unregisterLockWatcher = registerLockWatcher();
-  const unregisterViewFocus = registerViewFocus({ steam: window, report: reportViewFocus });
+  const viewFocus = registerViewFocus({ steam: window, report: reportViewFocus });
+  const unregisterLockWatcher = registerLockWatcher(viewFocus.heartbeat);
   const unregisterLowPowerDownloadEntry = registerLowPowerDownloadEntry();
   const unregisterGameSettingsShortcut = registerGameSettingsShortcut();
   const persistHandledGames = () => {
@@ -125,7 +125,7 @@ export default definePlugin(() => {
       unregisterLibraryWatcher();
       unregisterProfileLocalization();
       unregisterLockWatcher();
-      unregisterViewFocus();
+      viewFocus.stop();
       unregisterLowPowerDownloadEntry();
       unregisterGameSettingsShortcut();
     },

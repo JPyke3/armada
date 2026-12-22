@@ -51,12 +51,11 @@ function gamepad(node: Node | null, pathname = "/library/tab/AllGames") {
 }
 
 function observe(t: TestContext, view: ReturnType<typeof gamepad>, send = async () => {}) {
-  t.mock.timers.enable({ apis: ["setInterval"] });
   const store = { GamepadUIMainWindowInstance: view.main };
   const ui = { WindowStore: store, GetFocusedWindowInstance: (): unknown => store.GamepadUIMainWindowInstance };
   const appStore = { GetAppOverviewByAppID: (id: number) => ({ display_name: "Game " + id }) };
   const reports: [number | null, string][] = [];
-  const stop = registerViewFocus({
+  const { stop, heartbeat } = registerViewFocus({
     steam: { SteamUIStore: ui, appStore },
     report(id, name) {
       reports.push([id, name]);
@@ -64,7 +63,7 @@ function observe(t: TestContext, view: ReturnType<typeof gamepad>, send = async 
     },
   });
   t.after(stop);
-  return { ui, store, appStore, reports, stop };
+  return { ui, store, appStore, reports, stop, heartbeat };
 }
 
 test("the initial highlight and the next tile on the same route reach View before opening details", async t => {
@@ -81,7 +80,7 @@ test("custom artwork follows the active account without losing low SteamID bits"
   const view = gamepad(tile(1));
   const accounts: number[] = [];
   let id = "76561197960265805";
-  const stop = registerViewFocus({
+  const { stop } = registerViewFocus({
     steam: {
       App: { m_CurrentUser: { get strSteamID() { return id; } } },
       SteamUIStore: { WindowStore: { GamepadUIMainWindowInstance: view.main } },
@@ -175,16 +174,16 @@ test("malformed tile IDs cannot revive a stale details ID", async t => {
 
 test("heartbeats detect API loss and reseed a replacement window without retaining old focus", async t => {
   const old = gamepad(tile(11));
-  const { reports, store, appStore } = observe(t, old);
+  const { reports, store, appStore, heartbeat } = observe(t, old);
   await settle();
-  t.mock.timers.tick(750);
+  heartbeat();
   await settle();
   old.main.available = false;
-  t.mock.timers.tick(750);
+  heartbeat();
   await settle();
   const next = gamepad(tile(12));
   store.GamepadUIMainWindowInstance = next.main;
-  t.mock.timers.tick(750);
+  heartbeat();
   await settle();
   assert.equal(old.listeners(), 0);
   appStore.GetAppOverviewByAppID = () => { throw Error("still loading"); };
@@ -194,9 +193,9 @@ test("heartbeats detect API loss and reseed a replacement window without retaini
 
 test("a rejected report retries on the next heartbeat", async t => {
   const view = gamepad(tile(6));
-  const { reports } = observe(t, view, async () => { throw Error("offline"); });
+  const { reports, heartbeat } = observe(t, view, async () => { throw Error("offline"); });
   await settle();
-  t.mock.timers.tick(750);
+  heartbeat();
   await settle();
   assert.deepEqual(reports, [[6, "Game 6"], [6, "Game 6"]]);
 });
@@ -204,13 +203,13 @@ test("a rejected report retries on the next heartbeat", async t => {
 test("dismount removes listeners and drops pending changes and heartbeats", async t => {
   const gate = Promise.withResolvers<void>();
   const view = gamepad(tile(1));
-  const { reports, stop } = observe(t, view, () => gate.promise);
+  const { reports, stop, heartbeat } = observe(t, view, () => gate.promise);
   view.focus(tile(2));
   stop();
   gate.resolve();
   await settle();
   view.focus(tile(3));
-  t.mock.timers.tick(3000);
+  heartbeat();
   assert.equal(view.listeners(), 0);
   assert.deepEqual(reports, [[1, "Game 1"]]);
 });

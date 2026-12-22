@@ -9,7 +9,7 @@ type SecurityStore = Window["securitystore"] & {
 };
 
 // Steam's lock screen never reaches gamescope; mirror it so the bottom screen locks too.
-export function registerLockWatcher(): () => void {
+export function registerLockWatcher(onUnlocked: () => void): () => void {
   let sent: boolean | undefined;
   let busy = false;
   let lockPending = false;
@@ -23,7 +23,9 @@ export function registerLockWatcher(): () => void {
     if (locked === viewLocked && observedAt - lastReport < VIEW_HEARTBEAT_MS) return;
     viewLocked = locked;
     lastReport = observedAt;
-    void reportViewLock(locked, observedAt).catch(() => {});
+    void reportViewLock(locked, observedAt)
+      .then(() => { if (!locked && !viewLocked && !stopped) onUnlocked(); })
+      .catch(() => {});
   };
   const tick = () => {
     if (stopped) return;
@@ -53,7 +55,10 @@ export function registerLockWatcher(): () => void {
     setCompanionLocked(locked)
       .then((result) => { if (result === locked) sent = locked; })
       .catch(() => {})
-      .finally(() => { busy = false; });
+      .finally(() => {
+        busy = false;
+        if (sent === false) tick();
+      });
   };
   // gamescope keeps the bottom screen locked until the first report; an early
   // "unlocked" would beat the lock screen Steam shows on start.
