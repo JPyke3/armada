@@ -1,4 +1,4 @@
-From 8a4f34022b810dec09a2cb0603ad4af2b219352b Mon Sep 17 00:00:00 2001
+From 385e86838907d2230848229b4ee702636a53db6d Mon Sep 17 00:00:00 2001
 From: Jacob Pyke <github@pyk.ee>
 Date: Wed, 23 Dec 2026 00:31:48 +0700
 Subject: [PATCH] feat(mangoapp): export recent game frames for Armada View
@@ -10,8 +10,8 @@ buffer so a simultaneous overlay toggle cannot replace a frame.
 
 ---
  src/app/armada_view_frames.h | 82 ++++++++++++++++++++++++++++++++++++
- src/app/main.cpp             | 23 ++++++----
- 2 files changed, 96 insertions(+), 9 deletions(-)
+ src/app/main.cpp             | 24 +++++++----
+ 2 files changed, 97 insertions(+), 9 deletions(-)
  create mode 100644 src/app/armada_view_frames.h
 
 diff --git a/src/app/armada_view_frames.h b/src/app/armada_view_frames.h
@@ -103,7 +103,7 @@ index 0000000..c32a540
 +    }
 +};
 diff --git a/src/app/main.cpp b/src/app/main.cpp
-index 36b1f6e..63e19b6 100644
+index 36b1f6e..e04f5d2 100644
 --- a/src/app/main.cpp
 +++ b/src/app/main.cpp
 @@ -17,6 +17,7 @@
@@ -157,7 +157,7 @@ index 36b1f6e..63e19b6 100644
          if (msg_size != size_t(-1))
          {
              if (hdr->version == 1){
-@@ -219,14 +222,16 @@ static void msg_read_thread(){
+@@ -219,14 +222,17 @@ static void msg_read_thread(){
                      // msgrcv counts the payload without the leading message type.
                      HUDElements.g_upscaler = msg_size >= offsetof(mangoapp_msg_v1, upscaler) + sizeof(mangoapp_v1->upscaler) - sizeof(long)
                          ? mangoapp_v1->upscaler : -1;
@@ -174,7 +174,8 @@ index 36b1f6e..63e19b6 100644
 -                    if (msg_size > offsetof(mangoapp_msg_v1, latency_ns))
 +                    if (msg_size > offsetof(mangoapp_msg_v1, latency_ns)) {
                          gamescope_frametime(mangoapp_v1->app_frametime_ns, mangoapp_v1->latency_ns);
-+                        if (armada_view_frames.enabled() && armada_view_frames.sample(focused_app, mangoapp_v1->app_frametime_ns))
++                        // Armada Gamescope puts app commit time in the first timing slot.
++                        if (armada_view_frames.enabled() && armada_view_frames.sample(focused_app, mangoapp_v1->visible_frametime_ns))
 +                            armada_view_frames.publish(get_prop("GAMESCOPE_FPS_LIMIT"));
 +                    }
  
