@@ -101,7 +101,7 @@ export const ptPT = {
   "settings.sleepLogs": "Ativar registos de suspensão",
   "settings.sleepLogsError": "Não foi possível atualizar os registos de suspensão",
   "settings.bottomScreen": "Ecrã inferior",
-  "settings.bottomScreenDescription": "Inicia o Plasma Mobile no ecrã inferior",
+  "settings.bottomScreenDescription": "Inicia o Armada View no ecrã inferior no modo de jogo",
   "settings.syncBrightness": "Sync Brightness",
   "settings.syncBrightnessDescription": "Match the bottom screen to the system brightness",
   "settings.syncBrightnessError": "Could not change brightness sync",

@@ -101,7 +101,7 @@ export const zhCN = {
   "settings.sleepLogs": "启用休眠日志",
   "settings.sleepLogsError": "无法更新休眠日志设置",
   "settings.bottomScreen": "下屏",
-  "settings.bottomScreenDescription": "在第二块屏幕上运行 Plasma 移动版",
+  "settings.bottomScreenDescription": "在游戏模式下，在下屏启动 Armada View",
   "settings.syncBrightness": "Sync Brightness",
   "settings.syncBrightnessDescription": "Match the bottom screen to the system brightness",
   "settings.syncBrightnessError": "Could not change brightness sync",

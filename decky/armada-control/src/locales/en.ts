@@ -99,7 +99,7 @@ export const en = {
   "settings.sleepLogs": "Enable Sleep Logs",
   "settings.sleepLogsError": "Could not update sleep logs",
   "settings.bottomScreen": "Bottom Screen",
-  "settings.bottomScreenDescription": "Run Plasma Mobile on the second display",
+  "settings.bottomScreenDescription": "Start Armada View on the bottom screen in Game Mode",
   "settings.syncBrightness": "Sync Brightness",
   "settings.syncBrightnessDescription": "Match the bottom screen to the system brightness",
   "settings.syncBrightnessError": "Could not change brightness sync",
