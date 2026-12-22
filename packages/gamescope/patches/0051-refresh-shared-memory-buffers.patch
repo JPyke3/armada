@@ -1,0 +1,42 @@
+From 8a1745720b1f4e78b94497fe0520656955a53a0d Mon Sep 17 00:00:00 2001
+From: Jacob Pyke <github@pyk.ee>
+Date: Wed, 23 Dec 2026 01:20:16 +0700
+Subject: [PATCH] fix(gamescope): refresh shared memory buffers when apps
+ redraw
+
+A DMA-BUF import tracks the underlying storage. Shared memory is copied
+into a Vulkan texture, so reusing that texture after wl_buffer.release
+shows old contents when Qt paints into the same buffer again. Cache only
+DMA-BUF imports.
+
+---
+ src/steamcompmgr.cpp | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
+index 21d47c6..d1fd425 100644
+--- a/src/steamcompmgr.cpp
++++ b/src/steamcompmgr.cpp
+@@ -1959,7 +1959,8 @@ import_commit (
+ 
+ 	struct wlr_dmabuf_attributes dmabuf = {0};
+ 	gamescope::OwningRc<gamescope::IBackendFb> pBackendFb;
+-	if ( wlr_buffer_get_dmabuf( buf, &dmabuf ) )
++	const bool bIsDmabuf = wlr_buffer_get_dmabuf( buf, &dmabuf );
++	if ( bIsDmabuf )
+ 	{
+ 		pBackendFb = GetBackend()->ImportDmabufToBackend( &dmabuf );
+ 	}
+@@ -1973,7 +1974,8 @@ import_commit (
+ 
+ 	commit->vulkanTex = pOwnedTexture;
+ 
+-	s_BufferMemos.MemoizeBuffer( buf, std::move( pOwnedTexture ) );
++	if ( bIsDmabuf )
++		s_BufferMemos.MemoizeBuffer( buf, std::move( pOwnedTexture ) );
+ 
+ 	return commit;
+ }
+-- 
+2.56.1
+

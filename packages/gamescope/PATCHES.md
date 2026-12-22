@@ -122,3 +122,6 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
 
 - `patches/0050-keep-first-wayland-frame.patch`
   source: armada
+
+- `patches/0051-refresh-shared-memory-buffers.patch`
+  source: armada
