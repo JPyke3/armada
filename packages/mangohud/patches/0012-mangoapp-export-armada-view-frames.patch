@@ -1,25 +1,27 @@
-From 385e86838907d2230848229b4ee702636a53db6d Mon Sep 17 00:00:00 2001
+From 6cf25a54e0beb7c25650f73a36653fa4c0f013d2 Mon Sep 17 00:00:00 2001
 From: Jacob Pyke <github@pyk.ee>
 Date: Wed, 23 Dec 2026 00:31:48 +0700
-Subject: [PATCH] feat(mangoapp): export recent game frames for Armada View
+Subject: [PATCH] feat(mangoapp): export game frame times and resident memory
+ for View
 
 Gamescope delivers app intervals to one queue reader. Publish a small
 per-game snapshot from that reader so the second screen can graph actual
-frames even when the HUD is hidden. Keep control messages in their own
-buffer so a simultaneous overlay toggle cannot replace a frame.
+frames even when the HUD is hidden. Use the PID that owns the game window
+for memory readings. Keep control messages in their own buffer so a
+simultaneous overlay toggle cannot replace a frame.
 
 ---
- src/app/armada_view_frames.h | 82 ++++++++++++++++++++++++++++++++++++
- src/app/main.cpp             | 24 +++++++----
- 2 files changed, 97 insertions(+), 9 deletions(-)
+ src/app/armada_view_frames.h | 96 ++++++++++++++++++++++++++++++++++++
+ src/app/main.cpp             | 24 +++++----
+ 2 files changed, 111 insertions(+), 9 deletions(-)
  create mode 100644 src/app/armada_view_frames.h
 
 diff --git a/src/app/armada_view_frames.h b/src/app/armada_view_frames.h
 new file mode 100644
-index 0000000..c32a540
+index 0000000..5817e77
 --- /dev/null
 +++ b/src/app/armada_view_frames.h
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,96 @@
 +#pragma once
 +
 +#include <chrono>
@@ -28,6 +30,8 @@ index 0000000..c32a540
 +#include <cstdlib>
 +#include <deque>
 +#include <filesystem>
++#include <fstream>
++#include <spdlog/fmt/fmt.h>
 +#include <string>
 +#include <unistd.h>
 +
@@ -55,7 +59,7 @@ index 0000000..c32a540
 +        return true;
 +    }
 +
-+    void publish(uint32_t limit) const {
++    void publish(uint32_t limit, uint32_t pid) const {
 +        const auto directory = root / std::to_string(current_app);
 +        std::error_code error;
 +        std::filesystem::create_directories(directory, error);
@@ -72,15 +76,17 @@ index 0000000..c32a540
 +            unlink(pending.c_str());
 +            return;
 +        }
-+        fputs("fps,frametime,elapsed,fps_limit\n", stream);
++        const auto rss = resident_gib(pid);
++        fputs("fps,frametime,elapsed,fps_limit,process_rss\n", stream);
 +        uint64_t elapsed = 0;
 +        for (const auto &sample : samples) {
 +            elapsed += sample.duration_ns;
-+            fprintf(stream, ",%llu.%06llu,%llu,%u\n",
++            const bool latest = &sample == &samples.back();
++            fprintf(stream, ",%llu.%06llu,%llu,%u,%s\n",
 +                    static_cast<unsigned long long>(sample.duration_ns / 1'000'000),
 +                    static_cast<unsigned long long>(sample.duration_ns % 1'000'000),
 +                    static_cast<unsigned long long>(elapsed),
-+                    &sample == &samples.back() && limit != UINT32_MAX ? limit : 0);
++                    latest && limit != UINT32_MAX ? limit : 0, latest ? rss.c_str() : "");
 +        }
 +        const bool complete = !ferror(stream);
 +        if (fclose(stream) != 0 || !complete || rename(pending.c_str(), path.c_str()) != 0)
@@ -88,6 +94,16 @@ index 0000000..c32a540
 +    }
 +
 +private:
++    static std::string resident_gib(uint32_t pid) {
++        if (!pid || pid == UINT32_MAX)
++            return {};
++        std::ifstream statm("/proc/" + std::to_string(pid) + "/statm");
++        uint64_t total, resident;
++        if (!(statm >> total >> resident) || !resident)
++            return {};
++        return fmt::format("{:.6f}", resident * getpagesize() / 1073741824.0);
++    }
++
 +    struct Sample { int64_t at; uint64_t duration_ns; };
 +    std::deque<Sample> samples;
 +    const std::filesystem::path root = output_dir();
@@ -103,7 +119,7 @@ index 0000000..c32a540
 +    }
 +};
 diff --git a/src/app/main.cpp b/src/app/main.cpp
-index 36b1f6e..e04f5d2 100644
+index 36b1f6e..bb7eddb 100644
 --- a/src/app/main.cpp
 +++ b/src/app/main.cpp
 @@ -17,6 +17,7 @@
@@ -176,7 +192,7 @@ index 36b1f6e..e04f5d2 100644
                          gamescope_frametime(mangoapp_v1->app_frametime_ns, mangoapp_v1->latency_ns);
 +                        // Armada Gamescope puts app commit time in the first timing slot.
 +                        if (armada_view_frames.enabled() && armada_view_frames.sample(focused_app, mangoapp_v1->visible_frametime_ns))
-+                            armada_view_frames.publish(get_prop("GAMESCOPE_FPS_LIMIT"));
++                            armada_view_frames.publish(get_prop("GAMESCOPE_FPS_LIMIT"), mangoapp_v1->pid);
 +                    }
  
                      if (should_new_frame)
