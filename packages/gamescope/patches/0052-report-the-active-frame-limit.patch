@@ -1,0 +1,66 @@
+From b509f35fdbdbc01332f83605c4aa3b1a7cfe9b42 Mon Sep 17 00:00:00 2001
+From: Jacob Pyke <github@pyk.ee>
+Date: Wed, 23 Dec 2026 04:14:15 +0700
+Subject: [PATCH] fix(gamescope): report the active frame limit to overlays
+
+Steam sets the cap through gamescope_control. That leaves the legacy
+GAMESCOPE_FPS_LIMIT request unchanged, and the limiter state only
+reports whether the cap is enabled. Publish the active target alongside
+the state so overlays also see changes between two nonzero limits.
+
+---
+ src/steamcompmgr.cpp | 8 +++++++-
+ src/xwayland_ctx.hpp | 1 +
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/steamcompmgr.cpp b/src/steamcompmgr.cpp
+index 37d1eac..d77156a 100644
+--- a/src/steamcompmgr.cpp
++++ b/src/steamcompmgr.cpp
+@@ -9631,6 +9631,7 @@ void init_xwayland_ctx(uint32_t serverId, gamescope_xwayland_server_t *xwayland_
+ 
+ 	ctx->atoms.gamescopeXWaylandModeControl = XInternAtom( ctx->dpy, "GAMESCOPE_XWAYLAND_MODE_CONTROL", false );
+ 	ctx->atoms.gamescopeFPSLimit = XInternAtom( ctx->dpy, "GAMESCOPE_FPS_LIMIT", false );
++	ctx->atoms.gamescopeFPSLimitFeedback = XInternAtom( ctx->dpy, "GAMESCOPE_FPS_LIMIT_FEEDBACK", false );
+ 	ctx->atoms.gamescopeKeyboardLayout = XInternAtom( ctx->dpy, "GAMESCOPE_KEYBOARD_LAYOUT", false );
+ 	ctx->atoms.gamescopeLimiterFeedback = XInternAtom( ctx->dpy, "GAMESCOPE_LIMITER_FEEDBACK", false );
+ 	ctx->atoms.gamescopeDynamicRefresh[gamescope::GAMESCOPE_SCREEN_TYPE_INTERNAL] = XInternAtom( ctx->dpy, "GAMESCOPE_DYNAMIC_REFRESH", false );
+@@ -9865,20 +9866,25 @@ void update_vrr_atoms(xwayland_ctx_t *root_ctx, bool force, bool* needs_flush =
+ }
+ 
+ static uint32_t g_uLimiterFeedback_CachedValue = 0;
++static unsigned long g_ulFPSLimit_CachedValue = 0;
+ 
+ void update_limiter_atoms(xwayland_ctx_t *root_ctx, bool force, bool* needs_flush = nullptr)
+ {
+ 	uint32_t uLimiterFeedback = wlserver_get_frame_limiter_state();
+-	if ( uLimiterFeedback == g_uLimiterFeedback_CachedValue && !force )
++	unsigned long ulFPSLimit = g_nSteamCompMgrTargetFPS;
++	if ( uLimiterFeedback == g_uLimiterFeedback_CachedValue && ulFPSLimit == g_ulFPSLimit_CachedValue && !force )
+ 		return;
+ 
+ 	g_uLimiterFeedback_CachedValue = uLimiterFeedback;
++	g_ulFPSLimit_CachedValue = ulFPSLimit;
+ 
+ 	gamescope_xwayland_server_t *server = NULL;
+ 	for (size_t i = 0; (server = wlserver_get_xwayland_server(i)); i++)
+ 	{
+ 		XChangeProperty(server->ctx->dpy, server->ctx->root, server->ctx->atoms.gamescopeLimiterFeedback, XA_CARDINAL, 32, PropModeReplace,
+ 			(unsigned char *)&uLimiterFeedback, 1 );
++		XChangeProperty(server->ctx->dpy, server->ctx->root, server->ctx->atoms.gamescopeFPSLimitFeedback, XA_CARDINAL, 32, PropModeReplace,
++			(unsigned char *)&ulFPSLimit, 1 );
+ 
+ 		if (server->ctx.get() == root_ctx)
+ 		{
+diff --git a/src/xwayland_ctx.hpp b/src/xwayland_ctx.hpp
+index 4dd8198..8cd8000 100644
+--- a/src/xwayland_ctx.hpp
++++ b/src/xwayland_ctx.hpp
+@@ -176,6 +176,7 @@ struct xwayland_ctx_t final : public gamescope::IWaitable
+ 		Atom gamescopeXWaylandModeControl;
+ 
+ 		Atom gamescopeFPSLimit;
++		Atom gamescopeFPSLimitFeedback;
+ 		Atom gamescopeKeyboardLayout;
+ 		Atom gamescopeLimiterFeedback;
+ 		Atom gamescopeDynamicRefresh[gamescope::GAMESCOPE_SCREEN_TYPE_COUNT];
