@@ -1,5 +1,5 @@
-%global commit 2813d337999c7ab1dff561d3f0e7186b0488522f
-%global source_sha256 eac532c9ecf77be578e586b5302c1ff20aefe8263f28c5b7de23386db955178c
+%global commit 40fe3a3ec20080cbe52ae917b6fc92c3d9e11126
+%global source_sha256 3729a54d5ee40985bcb38f3c4dd3211ae45f33d1fdbfdc0daf8fc6c19cc2948c
 %global app_id io.github.JPyke3.ArmadaView
 %global debug_package %{nil}
 %global source_date_epoch_from_changelog 0
