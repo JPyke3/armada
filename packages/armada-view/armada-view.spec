@@ -1,5 +1,5 @@
-%global commit ec1532a92b74db82c686c7f929fb993d8cfb6a3e
-%global source_sha256 bfaa5615b792c26e047c5e3f037b9ded5bc67fbe9fabd5880be201fa63e42c5a
+%global commit b47fe19eb4962fc54aa4beab6cdaf1ed32a7226b
+%global source_sha256 83a980034e901775bab2d0411821866f84751a98ad485bc1436f43bf8074aa65
 %global app_id io.github.JPyke3.ArmadaView
 %global debug_package %{nil}
 %global source_date_epoch_from_changelog 0
@@ -45,6 +45,7 @@ install -Dpm 0644 packaging/%{app_id}.desktop %{buildroot}%{_datadir}/applicatio
 install -Dpm 0644 packaging/%{app_id}.png %{buildroot}%{_datadir}/icons/hicolor/128x128/apps/%{app_id}.png
 
 %files
+%license crates/shell/assets/lucide/LICENSE crates/shell/assets/nunito-sans/OFL.txt
 %{_bindir}/%{name}
 %{_datadir}/applications/%{app_id}.desktop
 %{_datadir}/icons/hicolor/128x128/apps/%{app_id}.png
