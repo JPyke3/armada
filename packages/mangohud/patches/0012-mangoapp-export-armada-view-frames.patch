@@ -1,37 +1,30 @@
-From 241949700d3d11b546a87a41b694abedb3bea360 Mon Sep 17 00:00:00 2001
+From 9701d82ac883e2fbbc2024e5f1fa4f665fe17c97 Mon Sep 17 00:00:00 2001
 From: Jacob Pyke <github@pyk.ee>
-Date: Wed, 23 Dec 2026 05:18:08 +0700
-Subject: [PATCH] feat(mangoapp): export game frame times and resident memory
- for View
+Date: Thu, 31 Dec 2026 07:33:14 +1000
+Subject: [PATCH] feat(mangoapp): export frame timing and display readings for
+ View
 
-Gamescope delivers app intervals to one queue reader. Publish a small
-per-game snapshot from that reader so the second screen can graph actual
-frames even when the HUD is hidden. Use the PID that owns the game window
-for memory readings. Keep control messages in their own buffer so a
-simultaneous overlay toggle cannot replace a frame.
+MangoApp owns the Gamescope queue. Publish the active upscaler and
+display refresh alongside the latest game interval so View can report
+both without another queue reader. Accept older messages that end
+before the display fields.
 
-Read the active frame limit from Gamescope feedback. Steam can change
-the target over Wayland while the X11 request still holds an old value.
-
-Discard intervals longer than the three-second data timeout so the first
-frame after a gap cannot flatten the graph or skew the new 1% low.
-
-
-The first app frame after a focus change can carry time spent in the
-previous app. Use it as the start of the next interval. Ignore messages
-that carry only display timing when tracking the focused app.
+Use the PID that owns the window for memory readings and Gamescope
+feedback for the current frame limit. Ignore intervals across a focus
+change or a long gap. Isolate control messages so overlay toggles
+cannot overwrite frames.
 ---
- src/app/armada_view_frames.h | 100 +++++++++++++++++++++++++++++++++++
- src/app/main.cpp             |  24 +++++----
- 2 files changed, 115 insertions(+), 9 deletions(-)
+ src/app/armada_view_frames.h | 101 +++++++++++++++++++++++++++++++++++
+ src/app/main.cpp             |  28 ++++++----
+ 2 files changed, 120 insertions(+), 9 deletions(-)
  create mode 100644 src/app/armada_view_frames.h
 
 diff --git a/src/app/armada_view_frames.h b/src/app/armada_view_frames.h
 new file mode 100644
-index 0000000..1be5f2e
+index 0000000..41aa919
 --- /dev/null
 +++ b/src/app/armada_view_frames.h
-@@ -0,0 +1,100 @@
+@@ -0,0 +1,101 @@
 +#pragma once
 +
 +#include <chrono>
@@ -73,7 +66,7 @@ index 0000000..1be5f2e
 +        return true;
 +    }
 +
-+    void publish(uint32_t limit, uint32_t pid) const {
++    void publish(uint32_t limit, uint32_t pid, uint16_t refresh, int upscaler) const {
 +        const auto directory = root / std::to_string(current_app);
 +        std::error_code error;
 +        std::filesystem::create_directories(directory, error);
@@ -91,16 +84,17 @@ index 0000000..1be5f2e
 +            return;
 +        }
 +        const auto rss = resident_gib(pid);
-+        fputs("fps,frametime,elapsed,fps_limit,process_rss\n", stream);
++        fputs("fps,frametime,elapsed,fps_limit,process_rss,display_refresh,upscaler\n", stream);
 +        uint64_t elapsed = 0;
 +        for (const auto &sample : samples) {
 +            elapsed += sample.duration_ns;
 +            const bool latest = &sample == &samples.back();
-+            fprintf(stream, ",%llu.%06llu,%llu,%u,%s\n",
++            fprintf(stream, ",%llu.%06llu,%llu,%u,%s,%u,%d\n",
 +                    static_cast<unsigned long long>(sample.duration_ns / 1'000'000),
 +                    static_cast<unsigned long long>(sample.duration_ns % 1'000'000),
 +                    static_cast<unsigned long long>(elapsed),
-+                    latest && limit != UINT32_MAX ? limit : 0, latest ? rss.c_str() : "");
++                    latest && limit != UINT32_MAX ? limit : 0, latest ? rss.c_str() : "",
++                    latest ? unsigned(refresh) : 0u, latest ? upscaler : -1);
 +        }
 +        const bool complete = !ferror(stream);
 +        if (fclose(stream) != 0 || !complete || rename(pending.c_str(), path.c_str()) != 0)
@@ -133,7 +127,7 @@ index 0000000..1be5f2e
 +    }
 +};
 diff --git a/src/app/main.cpp b/src/app/main.cpp
-index 36b1f6e..8322762 100644
+index 36b1f6e..d247cef 100644
 --- a/src/app/main.cpp
 +++ b/src/app/main.cpp
 @@ -17,6 +17,7 @@
@@ -187,7 +181,7 @@ index 36b1f6e..8322762 100644
          if (msg_size != size_t(-1))
          {
              if (hdr->version == 1){
-@@ -219,14 +222,17 @@ static void msg_read_thread(){
+@@ -219,14 +222,21 @@ static void msg_read_thread(){
                      // msgrcv counts the payload without the leading message type.
                      HUDElements.g_upscaler = msg_size >= offsetof(mangoapp_msg_v1, upscaler) + sizeof(mangoapp_v1->upscaler) - sizeof(long)
                          ? mangoapp_v1->upscaler : -1;
@@ -205,8 +199,12 @@ index 36b1f6e..8322762 100644
 +                    if (msg_size > offsetof(mangoapp_msg_v1, latency_ns)) {
                          gamescope_frametime(mangoapp_v1->app_frametime_ns, mangoapp_v1->latency_ns);
 +                        // Armada Gamescope puts app commit time in the first timing slot.
-+                        if (armada_view_frames.enabled() && armada_view_frames.sample(focused_app, mangoapp_v1->visible_frametime_ns))
-+                            armada_view_frames.publish(get_prop("GAMESCOPE_FPS_LIMIT_FEEDBACK"), mangoapp_v1->pid);
++                        if (armada_view_frames.enabled() && armada_view_frames.sample(focused_app, mangoapp_v1->visible_frametime_ns)) {
++                            const auto refresh = msg_size >= offsetof(mangoapp_msg_v1, displayRefresh) + sizeof(mangoapp_v1->displayRefresh) - sizeof(long)
++                                ? mangoapp_v1->displayRefresh : 0;
++                            armada_view_frames.publish(get_prop("GAMESCOPE_FPS_LIMIT_FEEDBACK"), mangoapp_v1->pid,
++                                                       refresh, HUDElements.g_upscaler);
++                        }
 +                    }
  
                      if (should_new_frame)
