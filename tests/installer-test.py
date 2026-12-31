@@ -208,6 +208,17 @@ class PlanningTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.TestCase):
+    def test_wuji_install_stops_before_disk_selection(self):
+        for name, value in (("compatible", b"lenovo,wuji\0qcom,kaanapali\0"),
+                            ("model", b"Lenovo Legion Y700 Wuji (TB324ZC)\0")):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as dt, \
+                    patch.object(i, "DEVICE_TREE", Path(dt)), patch.object(i.os, "geteuid", return_value=0), \
+                    patch.object(i, "discover_device") as discover:
+                (Path(dt) / name).write_bytes(value)
+                with self.assertRaisesRegex(i.Error, "Y700 Wuji"):
+                    i.execute(argparse.Namespace(command="install", device="/dev/sda"))
+                discover.assert_not_called()
+
     def test_fingerprint_binds_table_and_kernel_device_identity(self):
         t = table()
         with patch.object(i.os, "stat", return_value=argparse.Namespace(st_rdev=os.makedev(8, 0))), patch.object(Path, "read_text", return_value="10\n"):

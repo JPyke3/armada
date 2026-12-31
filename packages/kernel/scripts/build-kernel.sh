@@ -179,6 +179,22 @@ if ! grep -q "# armada-kernel DTBs" "${QCOM_MAKEFILE}" 2>/dev/null; then
     echo "  added $(ls ${DTS_DIR}/*.dts | wc -l) DTB entries"
 fi
 
+# The DVT2 commands come from a panel-only extract, never a bootable DTB.
+panel=rm693a0-dvt2.dtb
+panel_sha256=33a2b6283798bd36fdd60940370810cd0c073960aeac816ec9adfb900cff8285
+if [ ! -f "${WORK_DIR}/${panel}" ]; then
+    curl -fsSL --retry 3 --remove-on-error -o "${WORK_DIR}/${panel}" \
+        "https://raw.githubusercontent.com/ArmadaOS-Freedom/armadaos-freedom/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/${panel}"
+fi
+echo "${panel_sha256}  ${WORK_DIR}/${panel}" | sha256sum -c -
+mkdir -p drivers/wuji
+cp "${REPO_ROOT}"/wuji/{Kbuild,*.c,*.h} drivers/wuji/
+rm -f drivers/wuji/wuji-dvt2.h
+python3 -B "${REPO_ROOT}/wuji/extract_dvt2.py" "${WORK_DIR}/${panel}" drivers/wuji/wuji-dvt2.h
+if ! grep -qxF 'obj-$(CONFIG_ARCH_QCOM) += wuji/' drivers/Makefile; then
+    echo 'obj-$(CONFIG_ARCH_QCOM) += wuji/' >> drivers/Makefile
+fi
+
 # ---------- 4. Generate config ----------
 # defconfig + fragment via merge_config.sh. Explicit =y requests are checked
 # after Kconfig resolution so a dependency cannot silently demote them to =m.
@@ -244,6 +260,9 @@ for dts in "${DTS_DIR}"/*.dts; do
     dtb_src="arch/arm64/boot/dts/qcom/${base}.dtb"
     if [ -f "${dtb_src}" ]; then
         cp "${dtb_src}" "${STAGE}/lib/modules/${KVER}/dtb/qcom/"
+    elif [[ "${base}" == kaanapali-lenovo-wuji-storage-dvt2 ]]; then
+        echo "ERROR: Wuji DVT2 DTB missing: ${dtb_src}" >&2
+        exit 1
     else
         echo "  WARN: built DTB missing: ${dtb_src}"
     fi
@@ -253,7 +272,7 @@ cat > "${STAGE}/lib/modules/${KVER}/.armada-source" <<EOF
 Source: linux-${KERNEL_VERSION} (kernel.org stable)
 Built: armada-builder on ${HOST_ARCH}
 Patches applied: ${APPLIED:-?} (from patches/series)
-DTBs included: $(ls ${DTS_DIR}/*.dts | wc -l) boards (SM8250 + SM8550 + SM8650 + SM8750)
+DTBs included: $(ls "${STAGE}/lib/modules/${KVER}/dtb/qcom/"*.dtb | wc -l) boards
 Repackaged for: armada
 EOF
 

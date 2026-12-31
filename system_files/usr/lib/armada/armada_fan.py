@@ -2,6 +2,8 @@ import configparser
 import math
 from pathlib import Path
 
+from armada_perf import device_env
+
 
 HWMON_ROOT = Path("/sys/class/hwmon")
 FAN_DEFAULTS = {"ramp_up": 36, "ramp_down": 6, "smoothing": 0.50, "min_pwm": 51}
@@ -45,6 +47,8 @@ def read_fan_settings(parser, section="fan", fallback=None):
 
 def discover_fan_hwmon():
     controls = [path for path in HWMON_ROOT.glob("hwmon*") if (path / "pwm1").exists()]
+    if controls and device_env().get("ARMADA_BUILTIN_FAN") == "0":
+        return None
     for path in controls:
         try:
             if (path / "name").read_text().strip() == "pwmfan":

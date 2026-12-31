@@ -21,6 +21,39 @@ concurrency:
   queue: max
 
 jobs:
+  wuji_menu:
+    name: Wuji EFI diagnostics
+    if: github.ref == 'refs/heads/y700-wuji'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JPyke3/OpenABL
+          ref: 6c25993893e854c3411ecd4d1e537af112386320
+          persist-credentials: false
+      - name: Build and test the standalone OpenABL menu
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang lld python3-fonttools zlib1g-dev
+          WUJI_QEMU_TEST=1 PYTHON=/usr/bin/python3 Wuji/build.sh
+          cd build/wuji
+          sha256sum wuji-menu.efi > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wuji-efi-diagnostics
+          path: |
+            build/wuji/wuji-menu.efi
+            build/wuji/SHA256SUMS
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wuji-efi-source
+          path: build/wuji/wuji-menu-source.tar.gz
+          if-no-files-found: error
+
   packages:
     name: Packages
     permissions:
@@ -185,6 +218,7 @@ jobs:
             ARMADA_VERSION=${{ steps.version.outputs.version }}
             BASE_IMAGE=${{ steps.chunkah_config.outputs.base_image }}
             CHUNKAH_CONFIG_STR=${{ steps.chunkah_config.outputs.config }}
+            WUJI_BOOT_FILES=${{ github.ref == 'refs/heads/y700-wuji' && '1' || '0' }}
           # armada-rootfs is consumed through RUN --mount, so retain otherwise-unused stages.
           extra-args: |
             --build-arg-file=${{ runner.temp }}/package-refs.env
@@ -198,6 +232,24 @@ jobs:
       - name: Validate Chunkah output
         id: chunkah_output
         run: ./.github/scripts/validate-chunkah-output.sh build
+
+      - name: Check Wuji boot files
+        if: github.ref == 'refs/heads/y700-wuji'
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}/wuji-boot"
+          for file in Image initramfs.img kaanapali-lenovo-wuji-storage-dvt2.dtb; do
+            test -s "$file"
+          done
+          sha256sum Image initramfs.img kaanapali-lenovo-wuji-storage-dvt2.dtb > SHA256SUMS
+
+      - name: Upload Wuji boot files
+        if: github.ref == 'refs/heads/y700-wuji'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wuji-boot-${{ steps.version.outputs.version }}
+          path: ${{ runner.temp }}/wuji-boot/
+          if-no-files-found: error
 
       - name: Push container to GHCR
         id: push

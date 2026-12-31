@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 import re
-import shlex
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, "/usr/lib/armada")
+from armada_perf import device_env
+
 CONFIG = Path("/etc/armada/controller.conf")
 SERVICE = "org.shadowblip.InputPlumber"
 IFACE = "org.shadowblip.Input.CompositeDevice"
-DEVICE_ENV = "/usr/libexec/armada/device-env"
 CONTROLLER_TYPES = {
     "deck-uhid": "Steam Deck",
     "xbox-series": "Xbox Series",
@@ -18,26 +19,8 @@ CONTROLLER_TYPES = {
 }
 
 
-def available_types():
-    try:
-        result = subprocess.run(
-            [DEVICE_ENV],
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return list(CONTROLLER_TYPES)
-    raw = ""
-    for line in result.stdout.splitlines():
-        key, sep, value = line.partition("=")
-        if sep and key.strip() == "ARMADA_IP_TARGETS":
-            try:
-                raw = shlex.split(value)[0] if value.strip() else ""
-            except ValueError:
-                raw = value.strip()
-            break
+def available_types(env):
+    raw = env.get("ARMADA_IP_TARGETS", "")
     types = []
     for item in raw.split(","):
         item = item.strip()
@@ -143,11 +126,12 @@ def apply_with_retry(value):
 
 def main(argv):
     command = argv[1] if len(argv) > 1 else "get"
+    env = device_env()
     if command == "get":
-        print(load_type(available_types()))
+        print(load_type(available_types(env)))
         return 0
     if command == "set":
-        types = available_types()
+        types = available_types(env)
         if len(argv) != 3:
             print(f"usage: controller-type set <{'|'.join(types)}>", file=sys.stderr)
             return 2
@@ -159,7 +143,9 @@ def main(argv):
         save_type(argv[2])
         return 0
     if command == "apply":
-        return 0 if apply_with_retry(load_type(available_types())) else 1
+        if env.get("ARMADA_BUILTIN_GAMEPAD") == "0":
+            return 0
+        return 0 if apply_with_retry(load_type(available_types(env))) else 1
     print("usage: controller-type get|set|apply", file=sys.stderr)
     return 2
 

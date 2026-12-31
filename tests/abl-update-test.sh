@@ -148,6 +148,11 @@ SETTINGS=SettingsSchema-8c5f2b7e-3a41-4d6c-9e2f-5b7a1c0d4e93
 
 # socinfo must confirm the configured SoC before anything is written.
 install_both "$rocknix"
+(
+    echo 660 > "$SOC_ID"
+    base_env+=(ARMADA_ABL_DEVICE_ID=lenovo-tb324zc ARMADA_ABL_SOC=SM8850)
+    expect_refused "Wuji stock ABL" "unsupported SoC 'SM8850'"
+)
 echo 682 > "$SOC_ID"
 expect_refused "mismatched SoC id" "SoC id '682' does not confirm SM8550"
 echo 519 > "$SOC_ID"

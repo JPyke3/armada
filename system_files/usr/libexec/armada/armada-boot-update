@@ -5,7 +5,15 @@ step='acquiring boot sync lock'
 trap 'status=$?; echo "armada-boot-update: ${step} failed (status ${status})" >&2; exit "${status}"' ERR
 exec 8>"${SYNC_LOCK:-/run/armada-boot-sync.lock}"
 flock -w 30 8
-step='ABL boot sync'
-"${BOOTIMG:-/usr/libexec/armada/armada-bootimg-update}"
+dt=${ARMADA_DT_ROOT:-/sys/firmware/devicetree/base}
+if { [[ -r "$dt/compatible" ]] && grep -zFxq lenovo,wuji "$dt/compatible"; } ||
+   { [[ -r "$dt/model" ]] && grep -zFxq 'Lenovo Legion Y700 Wuji (TB324ZC)' "$dt/model"; }; then
+    # Lenovo's 3 MiB efisp belongs to the firmware.
+    step='checking Wuji ESP'
+    [[ $(findmnt -nro LABEL --mountpoint "${ESP:-/boot/efi}") == ARMADA ]]
+else
+    step='ABL boot sync'
+    "${BOOTIMG:-/usr/libexec/armada/armada-bootimg-update}"
+fi
 step='EFI boot sync'
 "${EFIUPDATE:-/usr/libexec/armada/armada-efi-update}"

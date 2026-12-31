@@ -1496,3 +1496,103 @@ no equivalent submission was found, or a permanent URL to the upstream submissio
   source: https://github.com/Eterst/armada/blob/4cb4a03b19f630e4f39ca666f153a1d0aeb0760b/packages/kernel/patches/1308-drm-panel-vtdr6130-add-odin2portal.patch
   upstream: local
   notes: Removes a redundant comment from the panel descriptor patch.
+
+## Lenovo Legion Y700 Wuji
+
+- `patches/1319-usb-dwc3-shared-connector-role-mux.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0152-usb-dwc3-shared-connector-role-mux.patch
+  upstream: unknown
+  notes: Refresh the context after 0630 and 0631, preserve the live role on a failed port switch and retain the error until a retry runs.
+- `patches/1320-clk-qcom-dispcc-kaanapali-solve-display-artifacts-at.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0168-clk-qcom-dispcc-kaanapali-solve-display-artifacts-at.patch
+  upstream: unknown
+- `patches/1321-arm64-dts-qcom-kaanapali-add-the-second-DSI-controll.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0169-arm64-dts-qcom-kaanapali-add-the-second-DSI-controll.patch
+  upstream: unknown
+- `patches/1322-iommu-arm-smmu-qcom-kaanapali-MDSS-identity-domain.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0172-iommu-arm-smmu-qcom-kaanapali-MDSS-identity-domain.patch
+  upstream: unknown
+- `patches/1323-drm-msm-kaanapali-dpu-int2-domain.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0181-drm-msm-kaanapali-dpu-int2-domain.patch
+  upstream: unknown
+  notes: Add the OF header explicitly because the Armada DPU series does not include it.
+- `patches/1324-clk-qcom-gcc-kaanapali-retain-usb-gdscs.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/7.4/0192-clk-qcom-gcc-kaanapali-retain-usb-gdscs.patch
+  upstream: unknown
+- `patches/1325-firmware-devfreq-kaanapali-memlat.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/7.4/0196-firmware-devfreq-kaanapali-memlat.patch
+  upstream: unknown
+- `patches/1326-clk-qcom-kaanapali-force-pcie-pipe-memory.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0212-clk-qcom-kaanapali-force-pcie-pipe-memory.patch
+  upstream: https://lore.kernel.org/r/20260714-mem_on-v1-1-f5bfb6def0a1@oss.qualcomm.com
+- `patches/1327-clk-qcom-kaanapali-force-ufs-axi-memory.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0212a-clk-qcom-kaanapali-force-ufs-axi-memory.patch
+  upstream: https://patch.msgid.link/20261007143716.2161-1-26rote@gmail.com
+- `patches/1328-arm64-dts-qcom-kaanapali-qmp-dp-mode-switch.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0221b-arm64-dts-qcom-kaanapali-qmp-dp-mode-switch.patch
+  upstream: unknown
+- `patches/1329-dt-bindings-usb-qcom-dwc3-mode-switch.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0221d-dt-bindings-usb-qcom-dwc3-mode-switch.patch
+  upstream: unknown
+- `patches/1330-arm64-dts-qcom-kaanapali-describe-ufs-mcq.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0222-arm64-dts-qcom-kaanapali-describe-ufs-mcq.patch
+  upstream: unknown
+- `patches/1331-drm-msm-sm8850-output-lut.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/7.4/0225-drm-msm-sm8850-output-lut.patch
+  upstream: unknown
+- `patches/1332-dt-bindings-arm-qcom-add-lenovo-wuji.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0259-dt-bindings-arm-qcom-add-lenovo-wuji.patch
+  upstream: unknown
+- `patches/1333-dt-bindings-clock-kaanapali-gcc-cx-domain.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0260-dt-bindings-clock-kaanapali-gcc-cx-domain.patch
+  upstream: unknown
+- `patches/1334-dt-bindings-arm-coresight-primecell-ids.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/patches/0262-dt-bindings-arm-coresight-primecell-ids.patch
+  upstream: unknown
+- `patches/1335-sm8850-output-lut.patch`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/dts/0100-sm8850-output-lut.patch
+  upstream: unknown
+
+- `dts/wuji-pmic.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/dts/wuji-pmic.dtsi
+- `dts/wuji-storage.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/dts/wuji-storage.dtsi
+- `dts/wuji-usb.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/dts/wuji-usb.dtsi
+- `dts/kaanapali-lenovo-wuji.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/dts/kaanapali-lenovo-wuji.dts
+- `dts/kaanapali-lenovo-wuji-storage-dvt2.dts`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/kaanapali-lenovo-wuji-storage-dvt2.dts
+  notes: Include only the DVT2 board as a build target and omit the speaker path.
+- `dts/wuji-dvt2-power.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/wuji-dvt2-audio-power.dtsi
+  notes: Keep the DSP and PMIC power definitions without uncalibrated speaker hardware.
+- `dts/wuji-dvt2-keys.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/wuji-dvt2-keys.dtsi
+- `dts/wuji-dvt2-touch.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/wuji-dvt2-touch.dtsi
+- `dts/wuji-dvt2-usb.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/wuji-dvt2-usb.dtsi
+- `dts/wuji-dvt2-wifi.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/wuji-dvt2-wifi.dtsi
+- `dts/wuji-dvt2.dtsi`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/dts/wuji-dvt2.dtsi
+
+- `wuji/capture-wire.h`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/capture-wire.h
+- `wuji/wuji-gt9976n-thp.h`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/wuji-gt9976n-thp.h
+- `wuji/wuji-gt9976n-thp.c`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/wuji-gt9976n-thp.c
+- `wuji/panel-lenovo-wuji.c`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/panel-lenovo-wuji.c
+- `wuji/wuji-gt9976n-spi.c`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/wuji-gt9976n-spi.c
+  notes: Remove the optional Android decoder interface and use the in-kernel tracker exclusively.
+- `wuji/extract_dvt2.py`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/extract_dvt2.py
+- `wuji/Kbuild`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/modules/Kbuild
+  notes: Build only the DVT2 panel and the native GT9976N touchscreen driver.
+- `rm693a0-dvt2.dtb`
+  source: https://github.com/ArmadaOS-Freedom/armadaos-freedom/blob/14c5c3c1dc226b54c548c72e7b0ccfb4e8c9194e/packages/kernel/overlays/wuji-dvt2/rm693a0-dvt2.dtb

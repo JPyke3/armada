@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/ {
+	pmic-glink {
+		compatible = "qcom,kaanapali-pmic-glink";
+	};
+};
+
+&adspslpi_mem {
+	reg = <0x0 0xa1400000 0x0 0x4600000>;
+};
+
+&remoteproc_adsp {
+	status = "okay";
+	firmware-name = "qcom/kaanapali/lenovo/wuji/adsp.mdt",
+			"qcom/kaanapali/lenovo/wuji/adsp_dtb.mdt";
+};
+
+&remoteproc_soccp {
+	status = "okay";
+	firmware-name = "qcom/kaanapali/lenovo/wuji/soccp.mbn",
+			"qcom/kaanapali/lenovo/wuji/soccp_dtb.mbn";
+};

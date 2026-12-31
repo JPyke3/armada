@@ -33,6 +33,7 @@ SELF = "/usr/libexec/armada/armada-installer"
 BOOTIMG = "/usr/libexec/armada/armada-bootimg-update"
 ICON = "armada-installer"
 EFIUPDATE = "/usr/libexec/armada/armada-efi-update"
+DEVICE_TREE = Path("/sys/firmware/devicetree/base")
 RECOVERY = ("To retry from SD, select SD as the boot source in ABL and re-run the installer. "
             "To abandon the internal installation, select UNINSTALL CFW in ABL.")
 
@@ -631,6 +632,12 @@ def require_commands():
 def execute(args):
     if os.geteuid() != 0:
         raise Error("This command must run as root")
+    if args.command == "install":
+        compatible = DEVICE_TREE / "compatible"
+        model = DEVICE_TREE / "model"
+        if ((compatible.exists() and b"lenovo,wuji" in compatible.read_bytes().split(b"\0")) or
+                (model.exists() and model.read_bytes().rstrip(b"\0") == b"Lenovo Legion Y700 Wuji (TB324ZC)")):
+            raise Error("Internal installation is not supported on the Lenovo Y700 Wuji")
     if args.command == "preflight":
         started = time.monotonic()
         with inhibit_sleep(), locked_source() as source:

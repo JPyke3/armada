@@ -1,0 +1,8 @@
+[[device]]
+dt.compatible = "lenovo,wuji"
+device        = "lenovo_tb324zc"
+variant       = "TB324ZC"
+friendly_name = "Lenovo Legion Y700 Wuji (TB324ZC)"
+
+[cpu_scaling]
+driver = "none"

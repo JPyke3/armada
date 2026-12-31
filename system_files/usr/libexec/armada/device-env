@@ -5,9 +5,10 @@ device_dir=${ARMADA_DEVICE_DIR:-/usr/lib/armada/devices}
 
 source "$device_dir/defaults.conf"
 
+dt_root=${ARMADA_DT_ROOT:-/sys/firmware/devicetree/base}
 model=${ARMADA_MODEL:-}
-if [[ -z "$model" ]]; then
-    model=$(tr -d '\0' </sys/firmware/devicetree/base/model 2>/dev/null || true)
+if [[ -z "$model" && -r "$dt_root/model" ]]; then
+    model=$(tr -d '\0' <"$dt_root/model")
 fi
 case "$model" in
     "AYANEO Pocket EVO") profile=ayaneo-pocket-evo ;;
@@ -17,6 +18,7 @@ case "$model" in
     "AYN Odin 2 Portal V2 Display") profile=ayn-odin-2-portal-v2-display ;;
     "AYN Thor") profile=ayn-thor ;;
     "AYN Thor Lite") profile=ayn-thor-lite ;;
+    "Lenovo Legion Y700 Wuji (TB324ZC)") profile=lenovo-tb324zc ;;
     "MANGMI Air Y Pro") profile=mangmi-air-y-pro ;;
     "MANGMI Pocket Max") profile=mangmi-pocket-max ;;
     "AYANEO Pocket ACE") profile=ayaneo-pocket-ace ;;
@@ -43,6 +45,11 @@ case "$model" in
     "Retroid Pocket Duo Lite Plus") profile=retroid-pocket-duo-lite-plus ;;
     *) profile= ;;
 esac
+
+if [[ -z "$profile" && -z "${ARMADA_MODEL:-}" && -r "$dt_root/compatible" ]] &&
+    grep -zFxq 'lenovo,wuji' "$dt_root/compatible"; then
+    profile=lenovo-tb324zc
+fi
 
 if [[ -n "$profile" && -r "$device_dir/$profile.conf" ]]; then
     source "$device_dir/$profile.conf"
@@ -103,7 +110,7 @@ case "${ARMADA_SOC_CLASS:-}" in
         : "${ARMADA_PRIME_CORES=7}"
         : "${ARMADA_IRQ_CORES=0-1}"
         ;;
-    SM8750)
+    SM8750|SM8850)
         : "${ARMADA_LITTLE_CORES=}"
         : "${ARMADA_BIG_CORES=0-7}"
         : "${ARMADA_PRIME_CORES=6-7}"
@@ -156,6 +163,8 @@ vars=(
     ARMADA_GAMESCOPE_FAKE_OUTPUT_MM
     ARMADA_GAMESCOPE_DISPLAY_ID
     ARMADA_HDR_NITS
+    ARMADA_BUILTIN_FAN
+    ARMADA_BUILTIN_GAMEPAD
     ARMADA_GAMEPAD_QUIRK
     ARMADA_IP_TARGETS
     ARMADA_LITTLE_CORES

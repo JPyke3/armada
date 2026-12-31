@@ -267,10 +267,18 @@ class SpeakerVolumeTest(unittest.TestCase):
         root = tempfile.TemporaryDirectory()
         cls.addClassCleanup(root.cleanup)
         cls.dts = patched_dts(root.name)
+        cls.wuji = cls.dts / "kaanapali-lenovo-wuji-storage-dvt2.dts"
+        cls.speaker_boards = sorted(set(cls.dts.glob("*.dts")) - {cls.wuji})
+
+    def test_wuji_has_no_uncalibrated_speaker_path(self):
+        source = dts_source(self.wuji)
+        self.assertIn('"lenovo,wuji"', source)
+        self.assertFalse(amplifiers(source))
+        self.assertNotRegex(source, r"\bsound\s*\{|\bamplifier@|,aw88480|_acf\.bin|,\w+-sndcard")
 
     def test_every_speaker_follows_the_rule(self):
         kernel_limits = limits()
-        for board in sorted(self.dts.glob("*.dts")):
+        for board in self.speaker_boards:
             with self.subTest(board=board.stem):
                 source = dts_source(board)
                 amps = amplifiers(source)
@@ -312,7 +320,7 @@ class SpeakerVolumeTest(unittest.TestCase):
         cards = re.compile(re.search(r'alsa\.card_name = "~([^"]+)"', text)[1])
         self.assertLess(len(block(text, text.index("{\n    nodes"))), 512)
         self.assertIn("ladspa-swh-plugins", (ROOT / "build_files/10-base-packages.sh").read_text())
-        for board in sorted(self.dts.glob("*.dts")):
+        for board in self.speaker_boards:
             with self.subTest(board=board.stem):
                 source = dts_source(board)
                 self.assertRegex(source, r"(?m)^[\t&]sound \{")

@@ -20,6 +20,37 @@ early_firmware=(
     /usr/lib/firmware/qcom/sm7750/retroidpocket/duo/adsp_dtb.mbn
 )
 
+wuji_firmware() {
+    local group=$1 file path
+    local -a files=()
+    shift
+    for file in "$@"; do
+        for path in "/usr/lib/firmware/qcom/${file}"{,.xz,.zst}; do
+            if [[ -f "$path" && -s "$path" ]]; then
+                files+=("$path")
+                continue 2
+            fi
+        done
+        echo "WARNING: Wuji ${group} firmware incomplete, missing qcom/${file}. Skipping this set." >&2
+        return 1
+    done
+    early_firmware+=("${files[@]}")
+}
+
+early_drivers=()
+driver_args=()
+if [[ -f "/usr/lib/modules/${KVER}/dtb/qcom/kaanapali-lenovo-wuji-storage-dvt2.dtb" ]]; then
+    early_drivers=(panel-lenovo-wuji wuji-gt9976n)
+    wuji_firmware GPU kaanapali/Lenovo/wuji/gen80200_zap.mbn \
+        gen80200_sqe.fw gen80200_gmu.bin gen80200_aqe.fw || :
+    # The DVT2 split ADSP image has no b29 segment.
+    if wuji_firmware DSP kaanapali/lenovo/wuji/{soccp.mbn,soccp_dtb.mbn,adsp.mdt,adsp_dtb.mdt,adsp_dtb.b01} \
+        kaanapali/lenovo/wuji/adsp.b{01..28} kaanapali/lenovo/wuji/adsp.b{30..52}; then
+        early_drivers+=(qcom_q6v5_pas)
+    fi
+    driver_args=(--add-drivers "${early_drivers[*]}")
+fi
+
 # The omitted modules load the ADSP driver early and add 40 MB of laptop firmware.
 dracut \
     --force \
@@ -30,6 +61,7 @@ dracut \
     --add armada-splash \
     --add armada-ostree-fallback \
     --omit "qcom-adsp devicetree-firmware" \
+    "${driver_args[@]}" \
     --install "${early_firmware[*]}" \
     "${IMG}" "${KVER}"
 
@@ -47,6 +79,12 @@ required=(
     usr/lib/ostree/ostree-prepare-root
 )
 required+=( "${early_firmware[@]#/}" )
+for driver in "${early_drivers[@]}"; do
+    module=$(modinfo -k "${KVER}" -n "${driver}")
+    [[ "$module" != "(builtin)" ]] || continue
+    module=$(realpath -e "${module}")
+    required+=("${module#/}")
+done
 
 if ! lsinitrd "${IMG}" | awk '
     BEGIN {
@@ -57,6 +95,7 @@ if ! lsinitrd "${IMG}" | awk '
         }
         ARGC = 1
     }
+    NF >= 3 && $(NF - 1) == "->" { found[$(NF - 2)] = 1; next }
     $NF in required { found[$NF] = 1 }
     END {
         for (i = 1; i <= count; i++) {

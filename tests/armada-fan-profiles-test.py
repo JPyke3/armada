@@ -73,7 +73,7 @@ class FanProfilesTest(unittest.TestCase):
         root = Path(self.work.name) / "hwmon"
         root.mkdir()
         daemon = powerd.ArmadaPower.__new__(powerd.ArmadaPower)
-        with patch.object(armada_fan, "HWMON_ROOT", root):
+        with patch.object(armada_fan, "HWMON_ROOT", root), patch.object(armada_fan, "device_env", return_value={}) as env:
             self.assertFalse(fan_curves.charging_fan_supported())
             self.assertIsNone(daemon.discover_fan_hwmon())
             generic = root / "hwmon0"
@@ -89,6 +89,11 @@ class FanProfilesTest(unittest.TestCase):
             (preferred / "pwm1").touch()
             self.assertEqual(daemon.discover_fan_hwmon(), preferred)
             self.assertEqual(armada_fan.discover_fan_hwmon(), preferred)
+            env.return_value = {"ARMADA_BUILTIN_FAN": "0"}
+            self.assertFalse(fan_curves.charging_fan_supported())
+            self.assertIsNone(daemon.discover_fan_hwmon())
+            powerd.fan_safe_once()
+            self.assertEqual((preferred / "pwm1").read_text(), "")
 
     def test_legacy_inheritance_and_parser_agreement(self):
         self.user.write_text("[fan]\nramp_up=18\nramp_down=3\nsmoothing=0.75\nmin_pwm=40\n")

@@ -31,6 +31,26 @@ chmod +x "${BOOTC}"
 printf 'bootimg \nefi \n' > "${work}/expected"
 cmp "${work}/expected" "${TRACE}"
 
+(
+    export ARMADA_DT_ROOT="$work"
+    findmnt() { printf '%s\n' "$TEST_LABEL"; }
+    export -f findmnt
+    for property in compatible model; do
+        if [[ $property == compatible ]]; then
+            printf 'lenovo,wuji\0qcom,kaanapali\0' > "$work/compatible"
+        else
+            printf 'Lenovo Legion Y700 Wuji (TB324ZC)\0' > "$work/model"
+        fi
+        : > "$TRACE"
+        if TEST_LABEL=efisp "$UPDATE" 2>"$work/error"; then exit 1; fi
+        grep -Fq 'checking Wuji ESP failed' "$work/error"
+        [[ ! -s "$TRACE" ]]
+        TEST_LABEL=ARMADA "$UPDATE"
+        printf 'efi \n' | cmp - "$TRACE"
+        rm "$work/$property"
+    done
+)
+
 for failed in bootimg efi; do
     : > "${TRACE}"
     rm -f "${TRACE}.rolled-back"

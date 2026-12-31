@@ -2,6 +2,13 @@
 
 # Script copied from https://github.com/OpenGamingCollective/gamescope-session-steam/commit/55e541aa3adb80ee751220c886b9d133504f6e20
 
+if [[ ${ARMADA_DEVICE_ID:-} == lenovo-tb324zc ]]; then
+    : "${ORIENTATION:=${ARMADA_PANEL_ORIENTATION}}"
+    : "${OUTPUT_CONNECTOR:=*,${ARMADA_PRIMARY_CONNECTOR}}"
+    : "${CUSTOM_REFRESH_RATES:=60,120,144,165}"
+    export STEAM_DISPLAY_REFRESH_LIMITS="${STEAM_DISPLAY_REFRESH_LIMITS:-$CUSTOM_REFRESH_RATES}"
+fi
+
 function short_session_recover {
     mkdir -p ~/.local/share/Steam
     # remove some caches and stateful things known to cause Steam to fail to start if corrupt

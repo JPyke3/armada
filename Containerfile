@@ -200,9 +200,17 @@ RUN bootc container lint
 
 FROM ${CHUNKAH_IMAGE} AS chunkah
 ARG CHUNKAH_CONFIG_STR
+ARG WUJI_BOOT_FILES=0
 RUN --mount=from=armada-rootfs,target=/chunkah,ro \
     /bin/bash -o pipefail -c ' \
         set -e; \
+        if [[ "$WUJI_BOOT_FILES" == 1 ]]; then \
+            boot=/run/src/wuji-boot; \
+            mkdir -p "$boot"; \
+            cp /chunkah/usr/lib/modules/*/vmlinuz "$boot/Image"; \
+            cp /chunkah/usr/lib/modules/*/initramfs.img \
+               /chunkah/usr/lib/modules/*/dtb/qcom/kaanapali-lenovo-wuji-storage-dvt2.dtb "$boot/"; \
+        fi; \
         start=${SECONDS}; \
         chunkah build --verbose --compressed --compression-level 6 \
             --arch arm64 --max-layers 128 --source-date-epoch 0 \
