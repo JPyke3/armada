@@ -128,3 +128,6 @@ to a commit, or `armada` if it's original; a URL source with no `notes` is verba
 
 - `patches/0052-report-the-active-frame-limit.patch`
   source: armada
+
+- `patches/0053-finish-passthrough-touch-frames.patch`
+  source: armada

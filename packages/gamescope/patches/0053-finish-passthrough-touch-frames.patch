@@ -1,0 +1,41 @@
+From 955dc454fa7c79658997f683ce7eb99689d90d93 Mon Sep 17 00:00:00 2001
+From: Jacob Pyke <github@pyk.ee>
+Date: Sat, 2 Jan 2027 11:23:47 +1000
+Subject: [PATCH] wlserver: finish touch frames on the passthrough path
+
+Wayland clients such as Smithay buffer touch updates until a frame or the last contact lifts. Send a frame after each forwarded event so app lists and sliders track the finger throughout a drag.
+---
+ src/wlserver.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/wlserver.cpp b/src/wlserver.cpp
+index 72c382f..f69ea56 100644
+--- a/src/wlserver.cpp
++++ b/src/wlserver.cpp
+@@ -4461,6 +4461,7 @@ void wlserver_touchmotion( double x, double y, int touch_id, uint32_t time, bool
+ 			double sx = tx, sy = ty;
+ 			wlserver_drag_anchor_apply( sx, sy );
+ 			wlr_seat_touch_notify_motion( wlserver.wlr.seat, time, touch_id, sx, sy );
++			wlr_seat_touch_notify_frame( wlserver.wlr.seat );
+ 
+ 			if ( bAlwaysWarpCursor )
+ 				wlserver_mousewarp( tx, ty, time, false );
+@@ -4576,6 +4577,7 @@ void wlserver_touchdown( double x, double y, int touch_id, uint32_t time, gamesc
+ 			double sx = tx, sy = ty;
+ 			wlserver_drag_anchor_apply( sx, sy );
+ 			wlr_seat_touch_notify_down( wlserver.wlr.seat, wlserver.mouse_focus_surface, time, touch_id, sx, sy );
++			wlr_seat_touch_notify_frame( wlserver.wlr.seat );
+ 
+ 			wlserver.touch_down_ids.insert( touch_id );
+ 		}
+@@ -4649,6 +4651,7 @@ void wlserver_touchup( int touch_id, uint32_t time )
+ 	if ( wlserver.touch_down_ids.count( touch_id ) > 0 )
+ 	{
+ 		wlr_seat_touch_notify_up( wlserver.wlr.seat, time, touch_id );
++		wlr_seat_touch_notify_frame( wlserver.wlr.seat );
+ 		wlserver.touch_down_ids.erase( touch_id );
+ 	}
+ 
+-- 
+2.39.5 (Apple Git-154)
+
